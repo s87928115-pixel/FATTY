@@ -1637,6 +1637,23 @@
       document.getElementById('quick-snack').addEventListener('click', () => {
         addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1.3);
         showToast('已一鍵打卡：運動前補給 (105 kcal / 1.3g)');
+      });
+      document.getElementById('btn-jump-food-db').addEventListener('click', () => {
+        const dbTabBtn = document.querySelector('.tab-btn[data-tab="calculator"]');
+        if (dbTabBtn) dbTabBtn.click();
+      });
+
+      // 智慧輸入框餐別選擇
+      document.querySelectorAll('.smart-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSmartSlot = btn.dataset.slot;
+          document.querySelectorAll('.smart-slot-btn').forEach(b => {
+            const active = b.dataset.slot === activeSmartSlot;
+            b.className = `smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+        });
+      });
+
       document.getElementById('btn-pick-veg').addEventListener('click', () => {
         const panel = document.getElementById('produce-picker-panel');
         if (!panel.classList.contains('hidden') && activeProduceCategory === '🥬 蔬菜類') {
