@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3/3 前 70→65 公斤｜減脂日曆與熱量計算器</title>
+  <title>3/3 前 70→65 公斤｜智慧減脂日曆與熱量計算器</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -45,6 +45,18 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .spinner {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      width: 14px;
+      height: 14px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24 sm:pb-12 antialiased selection:bg-emerald-200 selection:text-emerald-900">
@@ -64,11 +76,11 @@
     </div>
   </div>
 
-  <!-- 編輯每日熱量目標彈窗 -->
+  <!-- 編輯每日熱量與蛋白質目標彈窗 -->
   <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 fade-in">
       <h3 class="text-lg font-bold text-slate-800 mb-1">調整每日營養目標</h3>
-      <p class="text-xs text-slate-500 mb-4">建議 170cm 減脂區間為 1,600–1,750 kcal</p>
+      <p class="text-xs text-slate-500 mb-4">170cm 減脂建議區間：1,600–1,750 kcal、蛋白質 105–120g</p>
       <form id="goal-form" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">每日熱量目標 (kcal)</label>
@@ -86,96 +98,40 @@
     </div>
   </div>
 
-  <!-- 加入我吃的東西 Modal / Drawer -->
-  <div id="add-food-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
-      <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+  <!-- 編輯已記錄食物彈窗 -->
+  <div id="edit-food-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 fade-in">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">✏️ 編輯飲食紀錄</h3>
+      <form id="edit-food-form" class="space-y-3.5">
+        <input type="hidden" id="ef-id" />
         <div>
-          <h3 class="text-lg font-extrabold text-slate-800">🍽️ 加入我吃的東西</h3>
-          <p class="text-xs text-slate-500">記錄至 <span id="modal-date-label" class="font-bold text-emerald-600"></span></p>
+          <label class="block text-xs font-bold text-slate-600 mb-1">餐別</label>
+          <select id="ef-slot" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="breakfast">🌅 早餐</option>
+            <option value="lunch">☀️ 午餐</option>
+            <option value="dinner">🌙 晚餐</option>
+            <option value="snack">🍪 點心/飲料</option>
+          </select>
         </div>
-        <button id="close-food-modal" class="w-9 h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 font-bold flex items-center justify-center transition">✕</button>
-      </div>
-
-      <!-- 餐別選擇與 Modal 分頁 -->
-      <div class="px-5 pt-4 pb-3 border-b border-slate-100 space-y-3">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <span class="text-xs font-bold text-slate-500 shrink-0">加入餐別：</span>
-          <button type="button" data-meal-slot="breakfast" class="modal-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white">🌅 早餐</button>
-          <button type="button" data-meal-slot="lunch" class="modal-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">☀️ 午餐</button>
-          <button type="button" data-meal-slot="dinner" class="modal-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">🌙 晚餐</button>
-          <button type="button" data-meal-slot="snack" class="modal-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">🍪 點心/飲料</button>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">食物名稱</label>
+          <input type="text" id="ef-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <div class="flex bg-slate-100 p-1 rounded-xl">
-          <button type="button" data-modal-tab="db" class="modal-tab-btn flex-1 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">🔍 從食物庫挑選 (45+ 無牛)</button>
-          <button type="button" data-modal-tab="custom" class="modal-tab-btn flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">✏️ 自由輸入自訂食物</button>
-        </div>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="p-5 overflow-y-auto flex-1">
-        <!-- 分頁 A: 從食物庫挑選 -->
-        <div id="modal-panel-db" class="space-y-3">
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <div class="relative flex-1">
-              <input type="text" id="modal-food-search" placeholder="搜尋食物（如：雞胸、火鍋、豬里肌、沙茶醬、地瓜...）" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
-            </div>
-            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-              <span class="text-xs font-bold text-slate-500 whitespace-nowrap">份數</span>
-              <input type="number" id="modal-portion-input" value="1" min="0.1" max="20" step="0.5" class="w-14 text-center font-bold text-sm text-emerald-700 bg-white border border-slate-300 rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <div class="flex gap-1">
-                <button type="button" data-p="0.5" class="quick-portion px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700">0.5</button>
-                <button type="button" data-p="1" class="quick-portion px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-700">1</button>
-                <button type="button" data-p="1.5" class="quick-portion px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700">1.5</button>
-                <button type="button" data-p="2" class="quick-portion px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700">2</button>
-              </div>
-            </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">熱量 (kcal)</label>
+            <input type="number" id="ef-kcal" min="0" max="5000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-
-          <!-- 分類膠囊 -->
-          <div id="modal-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-          <!-- 食物列表 -->
-          <div id="modal-food-list" class="space-y-2"></div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">蛋白質 (g)</label>
+            <input type="number" id="ef-protein" min="0" max="300" step="0.5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
         </div>
-
-        <!-- 分頁 B: 自由輸入自訂食物 -->
-        <div id="modal-panel-custom" class="hidden">
-          <form id="modal-custom-form" class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">食物名稱 *</label>
-              <input type="text" id="mc-name" required placeholder="例如：家裡煮的蒜炒空心菜、巷口乾麵..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">單份熱量 (kcal) *</label>
-                <input type="number" id="mc-kcal" required min="0" max="5000" placeholder="例如 320" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">單份蛋白 (g)</label>
-                <input type="number" id="mc-protein" min="0" max="300" step="0.5" placeholder="選填" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">份數</label>
-                <input type="number" id="mc-portion" value="1" min="0.1" max="20" step="0.5" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-            </div>
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between text-xs">
-              <span class="font-bold text-emerald-800">即時計算總計：</span>
-              <span id="mc-live-preview" class="font-black text-emerald-700 text-sm">0 kcal • 蛋白質 0g</span>
-            </div>
-            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <input type="checkbox" id="mc-save-db" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
-              <span>儲存到「我的常用食物庫」（下次可 1 秒點選）</span>
-            </label>
-            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
-              加入今日飲食紀錄
-            </button>
-          </form>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="ef-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">儲存修改</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -185,13 +141,13 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-1.5 border border-emerald-500/30">
-            <span>🔥 10 週減脂計畫</span>
+            <span>🔥 3/3 減脂計畫</span>
             <span>•</span>
             <span>170cm 嚴格無牛版</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">3/3 前 70 → 65 kg 減脂日曆</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">70 → 65 kg 智慧減脂日曆</h1>
         </div>
-        <!-- 倒數與體重膠囊 -->
+        <!-- 倒數與最新體重 -->
         <div class="flex items-center gap-4 bg-slate-800/80 border border-slate-700 rounded-2xl px-4 py-2.5 self-start sm:self-auto">
           <div class="text-center">
             <div class="text-[11px] text-slate-400">距離 2027/03/03</div>
@@ -208,7 +164,7 @@
       <!-- 體重總進度條 -->
       <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-3.5 mb-4">
         <div class="flex justify-between items-center text-xs mb-1.5">
-          <span class="text-slate-300 font-semibold">總減重目標進度 (70.0 kg ➔ 65.0 kg)</span>
+          <span class="text-slate-300 font-semibold">總減重進度 (70.0 kg ➔ 65.0 kg)</span>
           <span id="dash-weight-diff" class="text-emerald-300 font-bold">還差 5.0 kg</span>
         </div>
         <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
@@ -236,105 +192,172 @@
     <!-- 分頁導覽列 -->
     <nav class="flex bg-white p-1.5 rounded-2xl shadow-xs border border-slate-200 mb-5 sticky top-2 z-30">
       <button data-tab="daily" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white shadow-xs">
-        <span>✅</span><span>今日飲食與運動</span>
+        <span>🍽️</span><span>今日飲食與運動</span>
       </button>
       <button data-tab="calculator" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
-        <span>🧮</span><span>熱量計算器 & 食物庫</span>
+        <span>📚</span><span>台灣無牛食物庫</span>
       </button>
       <button data-tab="overview" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
-        <span>📈</span><span>體重趨勢與紀錄</span>
+        <span>📈</span><span>體重趨勢與備份</span>
       </button>
     </nav>
 
-    <!-- ==================== 分頁一：今日飲食與運動打卡 ==================== -->
+    <!-- ==================== 分頁一：今日飲食與運動 ==================== -->
     <section id="tab-daily" class="tab-panel fade-in space-y-5">
-      <!-- 即時熱量與蛋白質儀表板 -->
+
+      <!-- 每日營養儀表板 -->
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
-              <span>📊 當日熱量與營養進度</span>
-              <span id="daily-cal-status" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">控制良好</span>
-            </h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-800">📊 當日營養儀表板</h2>
+            <span id="daily-cal-status" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">控制良好</span>
           </div>
           <button id="btn-edit-goal" class="text-xs font-bold text-slate-500 hover:text-emerald-600 bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-xl transition">
-            ⚙️ 調整目標 (<span id="label-goal-kcal">1,650</span> kcal)
+            ⚙️ 目標：<span id="label-goal-kcal">1,650</span> kcal / <span id="label-goal-protein">110</span>g
           </button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3.5">
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[11px] font-semibold text-slate-500">已攝取熱量</div>
-            <div class="text-lg sm:text-xl font-black text-slate-800"><span id="stat-eaten-kcal">0</span> <span class="text-xs font-normal text-slate-400">kcal</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 熱量進度 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-xs font-bold text-slate-500">熱量攝取</span>
+              <span id="dinner-budget-tag" class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">晚餐剩餘額度：1,650 kcal</span>
+            </div>
+            <div class="flex items-baseline justify-between mb-2">
+              <div class="text-2xl font-black text-slate-800"><span id="stat-eaten-kcal">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="stat-goal-kcal-inline">1,650</span> kcal</span></div>
+              <div id="stat-remain-kcal" class="text-xs font-bold text-emerald-600">剩 1,650 kcal</div>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="daily-cal-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div id="stat-remain-label" class="text-[11px] font-semibold text-slate-500">剩餘可用熱量</div>
-            <div id="stat-remain-kcal" class="text-lg sm:text-xl font-black text-emerald-600">1,650 <span class="text-xs font-normal">kcal</span></div>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[11px] font-semibold text-slate-500">預估運動消耗</div>
-            <div class="text-lg sm:text-xl font-black text-amber-600">+<span id="stat-burn-kcal">0</span> <span class="text-xs font-normal text-amber-500">kcal</span></div>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[11px] font-semibold text-slate-500">蛋白質攝取</div>
-            <div class="text-lg sm:text-xl font-black text-teal-600"><span id="stat-protein-g">0</span> <span class="text-xs font-normal text-slate-400">/ <span id="label-goal-protein">110</span>g</span></div>
-          </div>
-        </div>
 
-        <!-- 熱量進度條 -->
-        <div class="space-y-1">
-          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-            <div id="daily-cal-bar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <div class="flex justify-between text-[11px] text-slate-400 font-medium">
-            <span>0 kcal</span>
-            <span id="daily-cal-pct-text">0%</span>
-            <span id="daily-cal-target-text">目標 1,650 kcal</span>
+          <!-- 蛋白質與運動消耗進度 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-xs font-bold text-slate-500">蛋白質攝取</span>
+              <span class="text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">今日運動消耗：+<span id="stat-burn-kcal">0</span> kcal</span>
+            </div>
+            <div class="flex items-baseline justify-between mb-2">
+              <div class="text-2xl font-black text-teal-600"><span id="stat-protein-g">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="stat-goal-protein-inline">110</span> g</span></div>
+              <div id="stat-protein-pct" class="text-xs font-bold text-teal-600">0%</div>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="daily-protein-bar" class="bg-teal-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 左欄 7 欄：我吃的東西 (自動算熱量) -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <!-- 左欄 7 欄：智慧食物輸入框 + 一鍵打卡 + 今日飲食紀錄 -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- 【核心新功能】智慧食物輸入框 -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-emerald-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-lg font-extrabold text-slate-800">🍱 我吃的東西（自動算熱量）</h2>
-                <p class="text-xs text-slate-500">隨時加入你吃的食物，自動累加本日熱量與蛋白質</p>
+                <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <span>✨ 智慧食物輸入（自動算熱量與蛋白）</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">直接打字即可即時模糊換算，或點 AI 精準估算複雜餐點</p>
               </div>
-              <button id="btn-open-add-food" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 flex items-center gap-1.5">
-                <span>＋</span><span>加入我吃的東西</span>
+            </div>
+
+            <!-- 專屬日常一鍵打卡 -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="quick-breakfast" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition active:scale-95 text-left">
+                ☀️ 09:00 固定早餐 <span class="text-amber-700 font-normal">(2蛋+地瓜+無糖豆漿｜500 kcal / 32g)</span>
+              </button>
+              <button type="button" id="quick-lunch" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition active:scale-95 text-left">
+                🍗 13:00 輕午餐 <span class="text-emerald-700 font-normal">(雞胸肉1份｜150 kcal / 26g)</span>
+              </button>
+              <button type="button" id="quick-snack" class="px-3 py-2 rounded-xl bg-yellow-50 hover:bg-yellow-100 border border-yellow-200 text-yellow-900 text-xs font-bold transition active:scale-95 text-left">
+                🍌 運動前補給 <span class="text-yellow-700 font-normal">(香蕉1根｜105 kcal / 1g)</span>
               </button>
             </div>
 
-            <!-- 依餐別分組的已吃清單 -->
-            <div id="daily-food-groups" class="space-y-4"></div>
+            <!-- 餐別選擇 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span class="text-xs font-bold text-slate-500 shrink-0 mr-1">餐別：</span>
+              <button type="button" data-slot="breakfast" class="smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">🌅 早餐</button>
+              <button type="button" data-slot="lunch" class="smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">☀️ 午餐</button>
+              <button type="button" data-slot="dinner" class="smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-xs">🌙 晚餐</button>
+              <button type="button" data-slot="snack" class="smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">🍪 點心</button>
+            </div>
+
+            <!-- 輸入框 + AI 估算按鈕 -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <input type="text" id="smart-food-input" placeholder="例如：2顆茶葉蛋、乾意麵小碗＋燙青菜、昆布海鮮鍋..." class="w-full pl-4 pr-9 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 focus:bg-white transition" />
+                <button type="button" id="btn-clear-smart-input" class="hidden absolute right-2.5 top-3 text-slate-400 hover:text-slate-600 text-sm font-bold px-1">✕</button>
+              </div>
+              <button type="button" id="btn-ai-estimate" class="px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60">
+                <span id="ai-btn-icon">✨</span>
+                <span id="ai-btn-text">AI 估算熱量與蛋白質</span>
+              </button>
+            </div>
+
+            <!-- 即時本地模糊估算候選區 -->
+            <div id="local-suggest-box" class="hidden space-y-2 pt-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>⚡ 本地即時估算（點擊即可帶入微調或直接加入）</span>
+                <span id="local-modifier-badge" class="text-amber-600"></span>
+              </div>
+              <div id="local-suggest-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- 估算結果確認與微調表單 -->
+            <div id="estimate-confirm-panel" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3 fade-in">
+              <div class="flex items-center justify-between">
+                <span id="est-source-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">AI 精準估算</span>
+                <button type="button" id="btn-close-est-panel" class="text-xs font-bold text-slate-400 hover:text-slate-600">收起</button>
+              </div>
+              <p id="est-note-text" class="text-xs text-emerald-800 bg-white/80 rounded-xl px-3 py-2 border border-emerald-100 hidden"></p>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">食物名稱</label>
+                  <input type="text" id="est-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">熱量 (kcal)</label>
+                  <input type="number" id="est-kcal" min="0" max="5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">蛋白質 (g)</label>
+                  <input type="number" id="est-protein" min="0" max="300" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-teal-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="est-save-custom" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                  <span>順便存入「我的常用食物庫」</span>
+                </label>
+                <button type="button" id="btn-confirm-add-food" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+                  ＋ 加入今日紀錄
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- 可收合：今日推薦無牛菜單參考 -->
-          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
-            <button id="toggle-rec-menu" type="button" class="w-full px-5 py-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100/80 transition text-left">
-              <div>
-                <div class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-                  <span>💡 今日推薦無牛菜單參考</span>
-                  <span id="rec-menu-day-badge" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[11px] font-bold"></span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">外食與自煮各半，可一鍵帶入今日紀錄省去輸入</p>
-              </div>
-              <span id="rec-menu-arrow" class="text-slate-400 font-bold text-sm transition-transform">▼</span>
-            </button>
-            <div id="rec-menu-body" class="hidden p-5 border-t border-slate-100 space-y-2.5"></div>
+          <!-- 今日飲食紀錄清單（依餐別分組） -->
+          <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-extrabold text-slate-800">🍱 今日飲食紀錄</h2>
+              <span id="daily-log-count" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">0 項</span>
+            </div>
+            <div id="daily-food-groups" class="space-y-3.5"></div>
           </div>
         </div>
 
-        <!-- 右欄 5 欄：今日運動打卡 + 火鍋日補償 + 習慣 -->
+        <!-- 右欄 5 欄：今日運動課表打卡 + 火鍋日補償模式 -->
         <div class="lg:col-span-5 space-y-5">
-          <!-- 運動課表打卡 -->
+          <!-- 每週運動課表打卡 -->
           <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h2 class="text-lg font-extrabold text-slate-800">🏋️ 今日運動打卡</h2>
+                <h2 class="text-lg font-extrabold text-slate-800">🏋️ 今日運動課表</h2>
                 <p id="workout-subtitle" class="text-xs font-bold text-emerald-600 mt-0.5"></p>
               </div>
               <span id="workout-done-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">0/0</span>
@@ -351,7 +374,7 @@
           </div>
 
           <!-- 火鍋日補償加碼卡 -->
-          <div class="bg-amber-50/70 rounded-2xl p-5 shadow-xs border border-amber-200/80">
+          <div class="bg-amber-50/75 rounded-2xl p-5 shadow-xs border border-amber-200">
             <div class="flex items-center justify-between mb-2">
               <div>
                 <h3 class="text-base font-extrabold text-amber-900 flex items-center gap-1.5">🍲 火鍋日補償加碼</h3>
@@ -362,76 +385,46 @@
                 <div class="w-11 h-6 bg-amber-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
               </label>
             </div>
-            <div id="hotpot-tasks-container" class="hidden space-y-2 mt-3 pt-3 border-t border-amber-200/60"></div>
+            <div id="hotpot-tasks-container" class="hidden space-y-2.5 mt-3 pt-3 border-t border-amber-200/70"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 分頁二：熱量計算器 & 食物庫 ==================== -->
+    <!-- ==================== 分頁二：台灣無牛食物庫 (80+種) ==================== -->
     <section id="tab-calculator" class="tab-panel hidden fade-in space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 左側 7 欄：獨立餐點試算器 (挑選食物) -->
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-800">🧮 餐點熱量試算器（點餐/吃火鍋前先算）</h2>
-            <p class="text-xs text-slate-500">自由組合多種食物即時試算，滿意後可「一鍵加入今日飲食紀錄」</p>
+            <h2 class="text-lg font-extrabold text-slate-800">📚 台灣常見無牛食物資料庫 (80+ 種)</h2>
+            <p class="text-xs text-slate-500">點擊「＋加入」可直接記到今日指定餐別</p>
           </div>
-          <div class="relative">
-            <input type="text" id="calc-search" placeholder="搜尋食物庫（例如：昆布鍋、豬里肌、沙茶醬、雞胸...）" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
-          </div>
-          <div id="calc-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-          <div id="calc-db-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- 右側 5 欄：試算清單與總計 -->
-        <div class="lg:col-span-5 space-y-5">
-          <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 sticky top-20">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-base font-extrabold text-slate-800">🧾 試算清單</h3>
-              <button id="btn-clear-scratchpad" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">清空計算器</button>
-            </div>
-
-            <!-- 試算總計卡片 -->
-            <div class="bg-slate-900 text-white rounded-2xl p-4 mb-4 flex justify-between items-center">
-              <div>
-                <div class="text-[11px] text-slate-400">試算總熱量</div>
-                <div class="text-2xl font-black text-emerald-400"><span id="sp-total-kcal">0</span> <span class="text-xs font-normal text-slate-300">kcal</span></div>
-              </div>
-              <div class="text-right">
-                <div class="text-[11px] text-slate-400">試算總蛋白質</div>
-                <div class="text-xl font-black text-white"><span id="sp-total-protein">0</span> <span class="text-xs font-normal text-slate-300">g</span></div>
-              </div>
-            </div>
-
-            <div id="scratchpad-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-1 mb-4"></div>
-
-            <!-- 一鍵加入今日紀錄 -->
-            <div class="pt-3 border-t border-slate-100 space-y-2.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-500 shrink-0">加入至：</span>
-                <select id="sp-target-slot" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="breakfast">🌅 早餐</option>
-                  <option value="lunch">☀️ 午餐</option>
-                  <option value="dinner" selected>🌙 晚餐</option>
-                  <option value="snack">🍪 點心/飲料</option>
-                </select>
-              </div>
-              <button id="btn-sp-commit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
-                一鍵加入今日飲食紀錄
-              </button>
-            </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">加入餐別：</span>
+            <select id="db-target-slot" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="breakfast">🌅 早餐</option>
+              <option value="lunch">☀️ 午餐</option>
+              <option value="dinner" selected>🌙 晚餐</option>
+              <option value="snack">🍪 點心</option>
+            </select>
           </div>
         </div>
+
+        <div class="relative">
+          <input type="text" id="db-search" placeholder="搜尋 80+ 種食物（如：乾意麵、雞胸、火鍋、豬里肌、沙茶醬...）" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+        </div>
+
+        <div id="db-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="db-food-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- 管理我的自訂食物庫 -->
+      <!-- 我的常用食物庫管理 -->
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
-        <h3 class="text-base font-extrabold text-slate-800 mb-1">⭐ 管理「我的自訂食物庫」</h3>
-        <p class="text-xs text-slate-500 mb-4">永久保存在瀏覽器中，方便常吃的家常菜或固定外食快速選取</p>
+        <h3 class="text-base font-extrabold text-slate-800 mb-1">⭐ 我的常用食物庫</h3>
+        <p class="text-xs text-slate-500 mb-4">永久保存在瀏覽器，智慧輸入框也會自動比對這些食物</p>
         <form id="lib-custom-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
-          <input type="text" id="lib-c-name" required placeholder="食物名稱 (如: 自煮雞肉咖哩)" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="text" id="lib-c-name" required placeholder="食物名稱 (如: 家裡蒜炒青菜)" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <input type="number" id="lib-c-kcal" required min="0" max="5000" placeholder="熱量 (kcal)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <div class="flex gap-2">
             <input type="number" id="lib-c-protein" min="0" max="300" step="0.5" placeholder="蛋白(g)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -442,12 +435,11 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁三：體重趨勢與紀錄 ==================== -->
+    <!-- ==================== 分頁三：體重趨勢與備份 ==================== -->
     <section id="tab-overview" class="tab-panel hidden fade-in space-y-5">
-      <!-- 統計摘要卡 -->
       <div class="grid grid-cols-3 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 text-center">
-          <div class="text-xs font-semibold text-slate-500">已記錄天數</div>
+          <div class="text-xs font-semibold text-slate-500">已記錄飲食天數</div>
           <div id="ov-days-logged" class="text-2xl font-black text-slate-800 mt-1">0</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 text-center">
@@ -460,10 +452,9 @@
         </div>
       </div>
 
-      <!-- 體重紀錄與 SVG 趨勢圖 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
-          <h2 class="text-lg font-extrabold text-slate-800">⚖️ 記錄體重</h2>
+          <h2 class="text-lg font-extrabold text-slate-800">⚖️ 記錄每日體重</h2>
           <form id="weight-form" class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-slate-500 mb-1">日期</label>
@@ -501,7 +492,7 @@
       <!-- 資料備份與重設 -->
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
         <h2 class="text-base font-extrabold text-slate-800 mb-1">💾 LocalStorage 資料備份與還原</h2>
-        <p class="text-xs text-slate-500 mb-3">所有紀錄皆自動儲存於你的瀏覽器中，也可隨時匯出備份</p>
+        <p class="text-xs text-slate-500 mb-3">所有紀錄皆自動儲存於你的瀏覽器，換裝置前可匯出備份</p>
         <div class="flex flex-wrap gap-3">
           <button id="btn-export-json" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">匯出 JSON 備份</button>
           <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
@@ -516,7 +507,7 @@
 
   <script>
     // =========================================================================
-    // 1. 常數、食物資料庫 (48 種台灣無牛食物 + 火鍋專區) 與課表設定
+    // 1. 常數、84 種台灣無牛食物資料庫與每週運動課表
     // =========================================================================
     const STORAGE_KEY = 'fat_loss_app_2027_v2';
     const START_DATE = '2026-12-21';
@@ -532,177 +523,163 @@
     ];
 
     const HOTPOT_EXTRA_TASKS = [
-      { id: 'hp_walk', name: '飯後散步 20 分鐘', detail: '幫助消化、穩定餐後血糖', kcal: 95 },
-      { id: 'hp_strength', name: '壺鈴擺盪與高腳杯深蹲各多 1 組', detail: '提高肌力消耗與碳水利用', kcal: 70 },
+      { id: 'hp_walk', name: '飯後快走 / 散步 20 分鐘', detail: '幫助消化、穩定餐後血糖', kcal: 100 },
+      { id: 'hp_strength', name: '重訓（壺鈴/深蹲）各多加 1 組', detail: '提高肌力消耗與碳水利用', kcal: 70 },
       { id: 'hp_rope', name: '多跳繩 5 分鐘', detail: '輕鬆節奏燃脂加碼', kcal: 65 },
-      { id: 'hp_water', name: '喝水達 2,500 ml 排鈉', detail: '減少火鍋高鈉造成的隔日水腫', kcal: 0 },
+      { id: 'hp_water', name: '多喝水達 2,500 ml 排鈉', detail: '減少火鍋高鈉造成的隔日水腫', kcal: 0 },
     ];
 
-    // 48 種台灣常見無牛食物資料庫
+    // 84 種台灣常見無牛食物資料庫 (超商 / 外食便當麵飯 / 早餐店 / 自煮原型 / 火鍋專區 / 飲料點心)
     const DEFAULT_FOOD_DB = [
-      // 超商/外食
-      { id: 'f01', cat: '超商/外食', name: '超商舒肥雞胸肉 (1包)', kcal: 135, protein: 24 },
-      { id: 'f02', cat: '超商/外食', name: '茶葉蛋 (1顆)', kcal: 75, protein: 7 },
-      { id: 'f03', cat: '超商/外食', name: '超商烤地瓜 (中型 150g)', kcal: 185, protein: 2 },
-      { id: 'f04', cat: '超商/外食', name: '無糖高纖豆漿 (400ml)', kcal: 145, protein: 14 },
-      { id: 'f05', cat: '超商/外食', name: '鮪魚御飯糰 (1個)', kcal: 215, protein: 6 },
-      { id: 'f06', cat: '超商/外食', name: '鮭魚御飯糰 (1個)', kcal: 195, protein: 6 },
-      { id: 'f07', cat: '超商/外食', name: '超商生菜沙拉盒 (和風醬)', kcal: 110, protein: 3 },
-      { id: 'f08', cat: '超商/外食', name: '雞肉健康餐盒 (五穀飯減半)', kcal: 540, protein: 40 },
-      { id: 'f09', cat: '超商/外食', name: '蒜泥豬里肌健康餐盒 (飯減半)', kcal: 570, protein: 36 },
-      { id: 'f10', cat: '超商/外食', name: '自助餐滷雞腿去皮 (1隻)', kcal: 230, protein: 26 },
-      { id: 'f11', cat: '超商/外食', name: '自助餐烤鯖魚 (半尾)', kcal: 260, protein: 22 },
-      { id: 'f12', cat: '超商/外食', name: '自助餐炒青菜 (1份/少油)', kcal: 70, protein: 2 },
-      { id: 'f13', cat: '超商/外食', name: '滷味/自助餐滷板豆腐 (1塊)', kcal: 110, protein: 10 },
-      { id: 'f14', cat: '超商/外食', name: '滷味海帶＋白蘿蔔＋杏鮑菇', kcal: 85, protein: 4 },
-      { id: 'f15', cat: '超商/外食', name: '里肌豬排蛋吐司 (去美乃滋)', kcal: 390, protein: 23 },
-      { id: 'f16', cat: '超商/外食', name: '海鮮湯麵 (少喝湯)', kcal: 460, protein: 24 },
-      // 自煮原型
-      { id: 'f17', cat: '自煮原型', name: '鮭魚毛豆炊飯 (1份/半碗飯)', kcal: 510, protein: 34 },
-      { id: 'f18', cat: '自煮原型', name: '香煎雞胸肉沙拉 (1份)', kcal: 380, protein: 40 },
-      { id: 'f19', cat: '自煮原型', name: '蔬菜豆腐烘蛋 (1份)', kcal: 360, protein: 26 },
-      { id: 'f20', cat: '自煮原型', name: '生雞胸肉 (100g 乾煎/水煮)', kcal: 115, protein: 23 },
-      { id: 'f21', cat: '自煮原型', name: '鮭魚菲力 (100g)', kcal: 205, protein: 20 },
-      { id: 'f22', cat: '自煮原型', name: '去皮去骨雞腿排 (100g)', kcal: 165, protein: 20 },
-      { id: 'f23', cat: '自煮原型', name: '豬里肌肉 (100g 氣炸/乾煎)', kcal: 145, protein: 22 },
-      { id: 'f24', cat: '自煮原型', name: '鯛魚片 / 鱸魚菲力 (100g)', kcal: 110, protein: 21 },
-      { id: 'f25', cat: '自煮原型', name: '白蝦仁 (100g)', kcal: 95, protein: 20 },
-      { id: 'f26', cat: '自煮原型', name: '傳統板豆腐 (半盒 150g)', kcal: 130, protein: 13 },
-      { id: 'f27', cat: '自煮原型', name: '荷包蛋 / 水煮蛋 (1顆)', kcal: 80, protein: 7 },
-      { id: 'f28', cat: '自煮原型', name: '白飯 / 五穀飯 (半碗 100g)', kcal: 140, protein: 3 },
-      { id: 'f29', cat: '自煮原型', name: '大燕麥片 (40g 乾重)', kcal: 150, protein: 5 },
-      { id: 'f30', cat: '自煮原型', name: '燙青花菜 / 燙青菜 (1碗)', kcal: 40, protein: 3 },
-      // 火鍋專區 (嚴格無牛)
-      { id: 'f31', cat: '火鍋專區', name: '昆布 / 蔬菜鍋底 (不喝湯)', kcal: 30, protein: 1 },
-      { id: 'f32', cat: '火鍋專區', name: '麻辣鍋底 (含辣油吸附)', kcal: 280, protein: 2 },
-      { id: 'f33', cat: '火鍋專區', name: '牛奶 / 起司鍋底 (喝半碗)', kcal: 260, protein: 6 },
-      { id: 'f34', cat: '火鍋專區', name: '火鍋豬里肌片 (1盤 150g)', kcal: 220, protein: 32 },
-      { id: 'f35', cat: '火鍋專區', name: '火鍋豬梅花片 (1盤 150g)', kcal: 360, protein: 26 },
-      { id: 'f36', cat: '火鍋專區', name: '火鍋去皮雞腿肉 (1盤 150g)', kcal: 245, protein: 30 },
-      { id: 'f37', cat: '火鍋專區', name: '白蝦＋蛤蜊海鮮盤 (1盤)', kcal: 160, protein: 30 },
-      { id: 'f38', cat: '火鍋專區', name: '高麗菜 / 綜合青菜盤 (無火鍋料)', kcal: 80, protein: 4 },
-      { id: 'f39', cat: '火鍋專區', name: '凍豆腐 / 板豆腐 (2塊)', kcal: 90, protein: 9 },
-      { id: 'f40', cat: '火鍋專區', name: '冬粉 (1把 煮熟)', kcal: 140, protein: 0 },
-      { id: 'f41', cat: '火鍋專區', name: '讚岐烏龍麵 (1份)', kcal: 250, protein: 6 },
-      { id: 'f42', cat: '火鍋專區', name: '沙茶醬 (1大匙 15g)', kcal: 110, protein: 1 },
-      { id: 'f43', cat: '火鍋專區', name: '和風沾醬 (醬油+蔥蒜+蘿蔔泥+醋)', kcal: 25, protein: 1 },
-      // 飲料點心
-      { id: 'f44', cat: '飲料點心', name: '無糖希臘式優格 (1杯)', kcal: 115, protein: 10 },
-      { id: 'f45', cat: '飲料點心', name: '超商原味毛豆莢 (1包)', kcal: 130, protein: 11 },
-      { id: 'f46', cat: '飲料點心', name: '芭樂 (1顆 中型)', kcal: 110, protein: 2 },
-      { id: 'f47', cat: '飲料點心', name: '香蕉 (1根 中小型)', kcal: 90, protein: 1 },
-      { id: 'f48', cat: '飲料點心', name: '無糖拿鐵 (中杯)', kcal: 130, protein: 7 },
+      // 超商 (16)
+      { id: 'f01', cat: '超商', name: '超商舒肥雞胸肉', aliases: '香草雞胸 椒麻雞胸 雞胸肉 嫩雞胸', kcal: 145, protein: 25 },
+      { id: 'f02', cat: '超商', name: '茶葉蛋', aliases: '水煮蛋 滷蛋 雞蛋 蛋', kcal: 75, protein: 7 },
+      { id: 'f03', cat: '超商', name: '超商烤地瓜 (中型)', aliases: '地瓜 番薯 烤番薯 夯番薯', kcal: 190, protein: 2.5 },
+      { id: 'f04', cat: '超商', name: '無糖高纖豆漿 (400ml)', aliases: '無糖豆漿 豆漿 黑豆漿', kcal: 145, protein: 14 },
+      { id: 'f05', cat: '超商', name: '鮪魚御飯糰', aliases: '御飯糰 飯糰 鮪魚飯糰', kcal: 215, protein: 6 },
+      { id: 'f06', cat: '超商', name: '鮭魚御飯糰', aliases: '炙燒鮭魚 鮭魚飯糰', kcal: 195, protein: 6.5 },
+      { id: 'f07', cat: '超商', name: '肉鬆御飯糰', aliases: '肉鬆飯糰', kcal: 230, protein: 5.5 },
+      { id: 'f08', cat: '超商', name: '超商生菜沙拉盒 (和風醬)', aliases: '生菜沙拉 沙拉 凱撒沙拉', kcal: 110, protein: 3 },
+      { id: 'f09', cat: '超商', name: '超商雞肉沙拉盒', aliases: '雞胸沙拉 嫩雞沙拉', kcal: 210, protein: 18 },
+      { id: 'f10', cat: '超商', name: '超商原味毛豆莢', aliases: '毛豆 鹽味毛豆', kcal: 130, protein: 11 },
+      { id: 'f11', cat: '超商', name: '超商烤雞腿排', aliases: '紐奧良雞腿 照燒雞腿', kcal: 240, protein: 22 },
+      { id: 'f12', cat: '超商', name: '關東煮白蘿蔔＋杏鮑菇＋海帶', aliases: '關東煮 蘿蔔 海帶', kcal: 85, protein: 4 },
+      { id: 'f13', cat: '超商', name: '超商燻雞三明治', aliases: '三明治 總匯三明治 蛋沙拉三明治', kcal: 270, protein: 12 },
+      { id: 'f14', cat: '超商', name: '超商雞肉義大利麵', aliases: '義大利麵 青醬雞肉 白醬雞肉', kcal: 560, protein: 24 },
+      { id: 'f15', cat: '超商', name: '超商親子丼 / 滑蛋雞肉飯', aliases: '親子丼 雞肉飯', kcal: 580, protein: 26 },
+      { id: 'f16', cat: '超商', name: '無糖希臘式優格', aliases: '希臘優格 優格 無糖優格', kcal: 115, protein: 10 },
+
+      // 外食便當/麵飯 (20)
+      { id: 'f17', cat: '外食麵飯', name: '乾意麵 (小碗)', aliases: '乾麵 意麵 陽春乾麵 麻醬麵', kcal: 410, protein: 11 },
+      { id: 'f18', cat: '外食麵飯', name: '湯意麵 / 陽春湯麵', aliases: '湯麵 切仔麵 擔仔麵', kcal: 360, protein: 10 },
+      { id: 'f19', cat: '外食麵飯', name: '燙青菜 (少肉燥)', aliases: '燙地瓜葉 燙空心菜 燙大陸妹 青菜', kcal: 65, protein: 2.5 },
+      { id: 'f20', cat: '外食麵飯', name: '嘴邊肉 / 肝連肉 (1份)', aliases: '黑白切 燙瘦肉 蒜泥白肉', kcal: 165, protein: 22 },
+      { id: 'f21', cat: '外食麵飯', name: '滷味板豆腐 / 豆干 (1份)', aliases: '滷豆腐 豆干 花干', kcal: 115, protein: 10 },
+      { id: 'f22', cat: '外食麵飯', name: '雞肉健康餐盒 (五穀飯減半)', aliases: '健康餐盒 水煮餐 舒肥餐盒', kcal: 540, protein: 40 },
+      { id: 'f23', cat: '外食麵飯', name: '蒜泥豬里肌健康餐盒', aliases: '豬里肌餐盒 梅花豬餐盒', kcal: 570, protein: 36 },
+      { id: 'f24', cat: '外食麵飯', name: '自助餐滷雞腿去皮 (1隻)', aliases: '滷雞腿 雞腿 烤雞腿', kcal: 230, protein: 26 },
+      { id: 'f25', cat: '外食麵飯', name: '自助餐烤鯖魚 (半尾)', aliases: '鯖魚 烤魚 秋刀魚 吳郭魚', kcal: 260, protein: 22 },
+      { id: 'f26', cat: '外食麵飯', name: '自助餐炒青菜 (1份)', aliases: '炒高麗菜 炒空心菜 炒花椰菜', kcal: 75, protein: 2 },
+      { id: 'f27', cat: '外食麵飯', name: '滷排骨便當 (飯減半)', aliases: '排骨便當 排骨飯 控肉飯', kcal: 680, protein: 28 },
+      { id: 'f28', cat: '外食麵飯', name: '雞腿便當 (炸雞腿去皮)', aliases: '雞腿便當 雞排便當', kcal: 760, protein: 32 },
+      { id: 'f29', cat: '外食麵飯', name: '火雞肉飯 (小碗)', aliases: '雞肉飯 嘉義雞肉飯', kcal: 380, protein: 14 },
+      { id: 'f30', cat: '外食麵飯', name: '滷肉飯 (小碗)', aliases: '肉燥飯 魯肉飯', kcal: 420, protein: 10 },
+      { id: 'f31', cat: '外食麵飯', name: '高麗菜豬肉水餃 (10顆)', aliases: '水餃 韭菜水餃 鮮蝦水餃', kcal: 480, protein: 18 },
+      { id: 'f32', cat: '外食麵飯', name: '鍋貼 (10顆)', aliases: '招牌鍋貼 煎餃', kcal: 680, protein: 20 },
+      { id: 'f33', cat: '外食麵飯', name: '海鮮湯麵 / 鍋燒意麵', aliases: '鍋燒意麵 海鮮麵 什錦麵', kcal: 510, protein: 24 },
+      { id: 'f34', cat: '外食麵飯', name: '貢丸湯 / 蛤蜊湯', aliases: '蛋花湯 紫菜蛋花湯 味噌湯 魚丸湯', kcal: 95, protein: 6 },
+      { id: 'f35', cat: '外食麵飯', name: '蛋炒飯 (1份)', aliases: '蝦仁炒飯 肉絲炒飯 鮭魚炒飯', kcal: 680, protein: 18 },
+      { id: 'f36', cat: '外食麵飯', name: '壽司 / 鮭魚握壽司 (6貫)', aliases: '握壽司 壽司 花壽司 生魚片', kcal: 360, protein: 20 },
+
+      // 早餐店 (10)
+      { id: 'f37', cat: '早餐店', name: '原味蛋餅', aliases: '蛋餅 蔬菜蛋餅', kcal: 280, protein: 10 },
+      { id: 'f38', cat: '早餐店', name: '鮪魚蛋餅 / 玉米蛋餅', aliases: '起司蛋餅 培根蛋餅 薯餅蛋餅', kcal: 350, protein: 14 },
+      { id: 'f39', cat: '早餐店', name: '里肌豬排蛋吐司 (去美乃滋)', aliases: '豬排蛋吐司 肉蛋吐司 烤肉吐司', kcal: 390, protein: 23 },
+      { id: 'f40', cat: '早餐店', name: '燻雞蛋吐司 / 鮪魚蛋吐司', aliases: '烤吐司 漢堡 豬肉滿福堡', kcal: 370, protein: 20 },
+      { id: 'f41', cat: '早餐店', name: '蘿蔔糕 (2片)', aliases: '港式蘿蔔糕 蘿蔔糕加蛋', kcal: 240, protein: 5 },
+      { id: 'f42', cat: '早餐店', name: '鐵板麵加蛋 (黑胡椒/蘑菇)', aliases: '鐵板麵 蘑菇麵', kcal: 540, protein: 15 },
+      { id: 'f43', cat: '早餐店', name: '原味飯糰 (傳統糯米)', aliases: '傳統飯糰 紫米飯糰', kcal: 460, protein: 11 },
+      { id: 'f44', cat: '早餐店', name: '鮮肉包子 / 菜包 (1顆)', aliases: '肉包 菜包 饅頭夾蛋 小籠包', kcal: 260, protein: 9 },
+      { id: 'f45', cat: '早餐店', name: '全麥吐司 (1片)', aliases: '白吐司 厚片吐司 貝果', kcal: 110, protein: 4 },
+      { id: 'f46', cat: '早餐店', name: '荷包蛋 / 蔥花蛋 (1顆)', aliases: '煎蛋 歐姆蛋 散蛋', kcal: 95, protein: 7 },
+
+      // 自煮原型 (14)
+      { id: 'f47', cat: '自煮原型', name: '鮭魚毛豆炊飯 (半碗飯)', aliases: '鮭魚炊飯 炊飯', kcal: 510, protein: 34 },
+      { id: 'f48', cat: '自煮原型', name: '香煎雞胸肉沙拉', aliases: '雞胸沙拉 減脂餐', kcal: 380, protein: 40 },
+      { id: 'f49', cat: '自煮原型', name: '蔬菜豆腐烘蛋', aliases: '豆腐烘蛋 烘蛋', kcal: 360, protein: 26 },
+      { id: 'f50', cat: '自煮原型', name: '生雞胸肉 (100g)', aliases: '水煮雞胸 氣炸雞胸', kcal: 115, protein: 23 },
+      { id: 'f51', cat: '自煮原型', name: '鮭魚菲力 (100g)', aliases: '煎鮭魚 烤鮭魚', kcal: 205, protein: 20 },
+      { id: 'f52', cat: '自煮原型', name: '去皮雞腿排 (100g)', aliases: '雞腿排 氣炸雞腿', kcal: 165, protein: 20 },
+      { id: 'f53', cat: '自煮原型', name: '豬里肌肉 (100g)', aliases: '豬里肌 氣炸豬排 瘦肉', kcal: 145, protein: 22 },
+      { id: 'f54', cat: '自煮原型', name: '鯛魚片 / 鱸魚菲力 (100g)', aliases: '鯛魚 鱸魚 鱈魚 魚片', kcal: 110, protein: 21 },
+      { id: 'f55', cat: '自煮原型', name: '白蝦仁 (100g)', aliases: '蝦子 蝦仁 鮮蝦', kcal: 95, protein: 20 },
+      { id: 'f56', cat: '自煮原型', name: '傳統板豆腐 (半盒 150g)', aliases: '板豆腐 嫩豆腐 雞蛋豆腐', kcal: 130, protein: 13 },
+      { id: 'f57', cat: '自煮原型', name: '白飯 / 五穀飯 (1碗 200g)', aliases: '白飯 糙米飯 五穀飯 紫米飯', kcal: 280, protein: 5.5 },
+      { id: 'f58', cat: '自煮原型', name: '大燕麥片 (40g)', aliases: '燕麥 麥片 燕麥粥', kcal: 150, protein: 5 },
+      { id: 'f59', cat: '自煮原型', name: '燙青花菜 / 綜合時蔬 (1碗)', aliases: '花椰菜 青花菜 菇類 高麗菜', kcal: 45, protein: 3 },
+      { id: 'f60', cat: '自煮原型', name: '馬鈴薯 / 南瓜 (150g)', aliases: '馬鈴薯 南瓜 玉米', kcal: 120, protein: 3 },
+
+      // 火鍋專區 (14)
+      { id: 'f61', cat: '火鍋專區', name: '昆布 / 蔬菜鍋底 (不喝湯)', aliases: '昆布鍋 蔬菜鍋 柴魚鍋 清湯', kcal: 30, protein: 1 },
+      { id: 'f62', cat: '火鍋專區', name: '石頭火鍋湯底', aliases: '石頭鍋 壽喜燒', kcal: 180, protein: 3 },
+      { id: 'f63', cat: '火鍋專區', name: '麻辣鍋底 (含辣油吸附)', aliases: '麻辣鍋 鴨血臭豆腐', kcal: 280, protein: 2 },
+      { id: 'f64', cat: '火鍋專區', name: '牛奶 / 起司鍋底', aliases: '牛奶鍋 起司鍋 南瓜鍋', kcal: 260, protein: 6 },
+      { id: 'f65', cat: '火鍋專區', name: '火鍋豬里肌片 (1盤 150g)', aliases: '豬里肌 梅花豬 豬肉盤', kcal: 220, protein: 32 },
+      { id: 'f66', cat: '火鍋專區', name: '火鍋豬梅花片 (1盤 150g)', aliases: '豬梅花 豬五花 培根豬', kcal: 360, protein: 26 },
+      { id: 'f67', cat: '火鍋專區', name: '火鍋去皮雞腿肉 (1盤 150g)', aliases: '雞腿盤 雞柳 雞肉盤', kcal: 245, protein: 30 },
+      { id: 'f68', cat: '火鍋專區', name: '白蝦＋蛤蜊海鮮盤 (1盤)', aliases: '海鮮鍋 海鮮盤 蛤蜊 蚵仔 透抽', kcal: 165, protein: 31 },
+      { id: 'f69', cat: '火鍋專區', name: '火鍋綜合菜盤 (不含火鍋料)', aliases: '菜盤 高麗菜 金針菇', kcal: 85, protein: 4 },
+      { id: 'f70', cat: '火鍋專區', name: '綜合火鍋料 (餃類/丸子 4顆)', aliases: '火鍋料 魚餃 蛋餃 貢丸 甜不辣 百頁豆腐', kcal: 220, protein: 8 },
+      { id: 'f71', cat: '火鍋專區', name: '冬粉 / 寬粉 (1把)', aliases: '冬粉 粉絲 寬粉', kcal: 140, protein: 0 },
+      { id: 'f72', cat: '火鍋專區', name: '讚岐烏龍麵 (1份)', aliases: '烏龍麵 王子麵 科學麵', kcal: 250, protein: 6 },
+      { id: 'f73', cat: '火鍋專區', name: '沙茶醬 (1大匙 15g)', aliases: '沙茶 胡麻醬 麻醬', kcal: 110, protein: 1 },
+      { id: 'f74', cat: '火鍋專區', name: '和風沾醬 (醬油+蔥蒜+醋)', aliases: '和風醬 醬油 蘿蔔泥', kcal: 25, protein: 1 },
+
+      // 飲料點心 (10)
+      { id: 'f75', cat: '飲料點心', name: '無糖綠茶 / 烏龍茶 / 美式黑咖啡', aliases: '無糖綠 無糖茶 綠茶 紅茶 烏龍茶 黑咖啡 美式', kcal: 5, protein: 0 },
+      { id: 'f76', cat: '飲料點心', name: '無糖拿鐵 (中杯)', aliases: '拿鐵 鮮奶茶 無糖鮮奶茶', kcal: 130, protein: 7 },
+      { id: 'f77', cat: '飲料點心', name: '微糖手搖飲 (純茶)', aliases: '微糖綠 微糖紅 半糖', kcal: 90, protein: 0 },
+      { id: 'f78', cat: '飲料點心', name: '珍珠奶茶 (半糖中杯)', aliases: '珍奶 奶茶 奶蓋', kcal: 480, protein: 3 },
+      { id: 'f79', cat: '飲料點心', name: '香蕉 (1根)', aliases: '香蕉', kcal: 105, protein: 1 },
+      { id: 'f80', cat: '飲料點心', name: '芭樂 (1顆 中型)', aliases: '芭樂 蘋果 奇異果 小番茄 木瓜', kcal: 110, protein: 2 },
+      { id: 'f81', cat: '飲料點心', name: '乳清蛋白飲 (1匙)', aliases: '乳清 高蛋白 蛋白飲', kcal: 120, protein: 24 },
+      { id: 'f82', cat: '飲料點心', name: '原味綜合堅果 (1小包 25g)', aliases: '堅果 杏仁 腰果 核桃', kcal: 150, protein: 5 },
+      { id: 'f83', cat: '飲料點心', name: '全脂鮮奶 (250ml)', aliases: '牛奶 鮮奶 低脂奶 燕麥奶', kcal: 155, protein: 8 },
+      { id: 'f84', cat: '飲料點心', name: '鹽酥雞 / 炸雞排 (1份)', aliases: '雞排 鹹酥雞 炸物 薯條', kcal: 580, protein: 28 },
     ];
 
-    // 每週一 (1) 到 週日 (0) 推薦課表與無牛菜單
     const WEEKLY_PLANS = {
       1: {
-        dayName: '星期一',
-        tag: '居家肌力＋燃脂',
-        workoutSubtitle: '啞鈴＋壺鈴全身燃脂（約 30–35 分鐘）',
+        dayName: '星期一', tag: '居家肌力＋燃脂', workoutSubtitle: '啞鈴＋壺鈴全身燃脂（約 30–35 分鐘）',
         workouts: [
           { id: 'w1', name: '啞鈴高腳杯深蹲', detail: '4 組 x 12–15 下｜休 60 秒', kcal: 90 },
           { id: 'w2', name: '壺鈴擺盪 (Kettlebell Swing)', detail: '4 組 x 15–20 下｜休 60 秒', kcal: 110 },
           { id: 'w3', name: '單手啞鈴划船', detail: '3 組 x 12 下/邊｜休 45 秒', kcal: 60 },
           { id: 'w4', name: '收尾跳繩燃脂', detail: '5 分鐘（輕鬆節奏）', kcal: 65 },
         ],
-        meals: [
-          { slot: 'breakfast', name: '烤地瓜 (中) + 茶葉蛋 2 顆 + 無糖豆漿', kcal: 440, protein: 28 },
-          { slot: 'lunch', name: '舒肥雞胸健康餐盒（五穀飯減半）', kcal: 540, protein: 40 },
-          { slot: 'dinner', name: '自煮：鮭魚毛豆炊飯（半碗飯量）', kcal: 510, protein: 34 },
-          { slot: 'snack', name: '無糖希臘優格 1 杯', kcal: 115, protein: 10 },
-        ],
       },
       2: {
-        dayName: '星期二',
-        tag: '日常步行與伸展',
-        workoutSubtitle: '低衝擊恢復＋日常活動達標',
+        dayName: '星期二', tag: '日常步行與恢復', workoutSubtitle: '低衝擊恢復＋日常活動達標',
         workouts: [
           { id: 'w1', name: '日常步行累積 7,500 步', detail: '通勤多走一站或飯後散步', kcal: 220 },
           { id: 'w2', name: '下肢與背部靜態伸展', detail: '10 分鐘（舒緩肌力疲勞）', kcal: 30 },
         ],
-        meals: [
-          { slot: 'breakfast', name: '全麥吐司 1 片 + 荷包蛋 2 顆 + 黑咖啡', kcal: 300, protein: 19 },
-          { slot: 'lunch', name: '自助餐：烤鯖魚半尾 + 半碗飯 + 3 樣青菜', kcal: 610, protein: 31 },
-          { slot: 'dinner', name: '自煮：香煎雞胸肉沙拉 + 板豆腐湯', kcal: 490, protein: 48 },
-          { slot: 'snack', name: '超商原味毛豆莢 1 包', kcal: 130, protein: 11 },
-        ],
       },
       3: {
-        dayName: '星期三',
-        tag: '間歇跳繩＋核心',
-        workoutSubtitle: '心肺燃脂與核心雕塑（約 25 分鐘）',
+        dayName: '星期三', tag: '間歇跳繩＋核心', workoutSubtitle: '心肺燃脂與核心雕塑（約 25 分鐘）',
         workouts: [
           { id: 'w1', name: '間歇跳繩燃脂 (HIIT)', detail: '8–10 回合｜跳 40 秒休 20 秒', kcal: 210 },
           { id: 'w2', name: '核心訓練（棒式＋死蟲式）', detail: '5 分鐘交替執行', kcal: 50 },
         ],
-        meals: [
-          { slot: 'breakfast', name: '鮪魚御飯糰 + 無糖高纖豆漿 + 茶葉蛋 1 顆', kcal: 435, protein: 27 },
-          { slot: 'lunch', name: '蒜泥豬里肌健康餐盒（飯減半）', kcal: 570, protein: 36 },
-          { slot: 'dinner', name: '自煮：蔬菜豆腐烘蛋 + 燙青花菜 + 半條地瓜', kcal: 490, protein: 30 },
-          { slot: 'snack', name: '無糖高纖豆漿 1 瓶', kcal: 145, protein: 14 },
-        ],
       },
       4: {
-        dayName: '星期四',
-        tag: '日常步行與恢復',
-        workoutSubtitle: '維持日常步數＋睡眠修復',
+        dayName: '星期四', tag: '日常步行與恢復', workoutSubtitle: '維持日常步數＋睡眠修復',
         workouts: [
           { id: 'w1', name: '日常步行累積 7,500 步', detail: '維持基礎代謝消耗', kcal: 220 },
           { id: 'w2', name: '全身瑜珈伸展放鬆', detail: '15 分鐘（助眠）', kcal: 40 },
         ],
-        meals: [
-          { slot: 'breakfast', name: '燕麥片 40g 泡無糖豆漿 + 水煮蛋 2 顆', kcal: 455, protein: 33 },
-          { slot: 'lunch', name: '自助餐：滷雞腿去皮 + 半碗飯 + 滷豆腐 + 青菜', kcal: 550, protein: 41 },
-          { slot: 'dinner', name: '超商舒肥雞胸 + 生菜沙拉盒 + 茶葉蛋 1 顆', kcal: 320, protein: 34 },
-          { slot: 'snack', name: '芭樂 1 顆（不加梅粉）', kcal: 110, protein: 2 },
-        ],
       },
       5: {
-        dayName: '星期五',
-        tag: '居家肌力＋燃脂',
-        workoutSubtitle: '啞鈴＋壺鈴全身燃脂（約 30–35 分鐘）',
+        dayName: '星期五', tag: '居家肌力＋燃脂', workoutSubtitle: '啞鈴＋壺鈴全身燃脂（約 30–35 分鐘）',
         workouts: [
           { id: 'w1', name: '啞鈴高腳杯深蹲', detail: '4 組 x 12–15 下｜休 60 秒', kcal: 90 },
           { id: 'w2', name: '壺鈴擺盪 (Kettlebell Swing)', detail: '4 組 x 15–20 下｜休 60 秒', kcal: 110 },
           { id: 'w3', name: '單手啞鈴划船', detail: '3 組 x 12 下/邊｜休 45 秒', kcal: 60 },
           { id: 'w4', name: '收尾跳繩燃脂', detail: '5 分鐘（輕鬆節奏）', kcal: 65 },
         ],
-        meals: [
-          { slot: 'breakfast', name: '里肌豬排蛋吐司（去美乃滋）+ 無糖紅茶', kcal: 390, protein: 23 },
-          { slot: 'lunch', name: '自煮：乾煎鱸魚菲力 150g + 五穀飯半碗 + 青菜', kcal: 380, protein: 37 },
-          { slot: 'dinner', name: '昆布小火鍋（豬里肌＋青菜盤＋冬粉＋和風醬）', kcal: 495, protein: 38 },
-          { slot: 'snack', name: '無糖拿鐵（中杯）', kcal: 130, protein: 7 },
-        ],
       },
       6: {
-        dayName: '星期六',
-        tag: '戶外騎腳踏車',
-        workoutSubtitle: '中低強度穩定有氧燃脂（無膝蓋衝擊）',
+        dayName: '星期六', tag: '戶外騎腳踏車', workoutSubtitle: '中低強度穩定有氧燃脂（45–60 分鐘）',
         workouts: [
           { id: 'w1', name: '戶外騎腳踏車 45–60 分鐘', detail: '微喘但能講話的穩定踩踏強度', kcal: 420 },
           { id: 'w2', name: '騎乘後大腿與臀部伸展', detail: '10 分鐘', kcal: 25 },
         ],
-        meals: [
-          { slot: 'breakfast', name: '烤地瓜 1 條 + 乾煎雞胸 100g + 荷包蛋 2 顆', kcal: 460, protein: 39 },
-          { slot: 'lunch', name: '海鮮湯麵（少喝湯）+ 燙青菜 1 份', kcal: 500, protein: 27 },
-          { slot: 'dinner', name: '自煮：氣炸豬里肌 150g + 烤時蔬 + 豆腐湯', kcal: 420, protein: 42 },
-          { slot: 'snack', name: '騎車補給：香蕉 1 根', kcal: 90, protein: 1 },
-        ],
       },
       0: {
-        dayName: '星期日',
-        tag: '伸展與下週備餐',
-        workoutSubtitle: '輕鬆散步＋準備下週食材',
+        dayName: '星期日', tag: '步行與下週備餐', workoutSubtitle: '輕鬆恢復＋準備下週食材',
         workouts: [
           { id: 'w1', name: '輕鬆散步 7,500 步', detail: '身心放鬆恢復', kcal: 200 },
           { id: 'w2', name: '下週減脂備餐 30 分鐘', detail: '洗切青菜、分裝雞胸肉或煮五穀飯', kcal: 60 },
-        ],
-        meals: [
-          { slot: 'breakfast', name: '鮪魚御飯糰 + 無糖拿鐵 + 茶葉蛋 1 顆', kcal: 420, protein: 20 },
-          { slot: 'lunch', name: '自煮：鮭魚毛豆炊飯 + 燙青菜', kcal: 550, protein: 37 },
-          { slot: 'dinner', name: '自煮：板豆腐炒蛋 + 清炒蝦仁 + 半碗飯', kcal: 490, protein: 43 },
-          { slot: 'snack', name: '無糖希臘優格 1 杯', kcal: 115, protein: 10 },
         ],
       },
     };
@@ -713,24 +690,20 @@
     let appState = {
       selectedDate: getInitialDate(),
       goals: { kcal: 1650, protein: 110 },
-      foodLogs: {},       // { 'YYYY-MM-DD': [ { id, slot, name, kcal, protein, portion } ] }
-      workoutChecks: {},  // { 'YYYY-MM-DD': { 'w1': true, 'hp_walk': true } }
-      customWorkouts: {}, // { 'YYYY-MM-DD': [ { id, name, detail, kcal } ] }
-      hotpotMode: {},     // { 'YYYY-MM-DD': true/false }
+      foodLogs: {},
+      workoutChecks: {},
+      customWorkouts: {},
+      hotpotMode: {},
       weights: [{ date: START_DATE, weight: START_WEIGHT }],
-      customFoods: [],    // [ { id, cat: '我的自訂', name, kcal, protein } ]
+      customFoods: [],
     };
 
-    // 暫存 UI 狀態
-    let modalSlot = 'lunch';
-    let modalCategory = '全部';
-    let calcCategory = '全部';
-    let scratchpad = []; // [ { id, name, baseKcal, baseProtein, portion } ]
+    let activeSmartSlot = 'dinner';
+    let dbCategory = '全部';
     let confirmCallback = null;
 
     function getInitialDate() {
-      const now = new Date();
-      const str = formatDate(now);
+      const str = formatDate(new Date());
       if (str < START_DATE) return START_DATE;
       if (str > TARGET_DATE) return TARGET_DATE;
       return str;
@@ -804,7 +777,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s';
         setTimeout(() => el.remove(), 250);
-      }, 2200);
+      }, 2400);
     }
 
     function openConfirm(title, message, onOk) {
@@ -824,12 +797,262 @@
     }
 
     // =========================================================================
-    // 4. 頂部儀表板渲染
+    // 4. 【核心】本地即時模糊換算引擎 + Gemini API 智慧估算
+    // =========================================================================
+    function parsePortionAndCooking(rawText) {
+      let mult = 1;
+      let extraKcal = 0;
+      const tags = [];
+
+      // 份量辨識
+      const gramMatch = rawText.match(/(\d+(?:\.\d+)?)\s*(?:g|克|公克)/i);
+      if (gramMatch) {
+        mult = Math.max(0.1, parseFloat(gramMatch[1]) / 100);
+        tags.push(`${gramMatch[1]}g`);
+      } else if (/半碗|半份|半顆|半個|半條|1\/2|0\.5/.test(rawText)) {
+        mult = 0.5;
+        tags.push('0.5份');
+      } else if (/兩顆|2顆|二顆|兩份|2份|兩個|2個|兩碗|2碗|兩片|2片|兩根|2根/.test(rawText)) {
+        mult = 2;
+        tags.push('2份');
+      } else if (/三顆|3顆|三份|3份|三個|3個/.test(rawText)) {
+        mult = 3;
+        tags.push('3份');
+      } else if (/大碗|大份|大顆|加大/.test(rawText)) {
+        mult = 1.3;
+        tags.push('大份 x1.3');
+      } else if (/小碗|小份|小顆/.test(rawText)) {
+        mult = 0.85;
+        tags.push('小份 x0.85');
+      }
+
+      // 烹調方式加成
+      if (/炸|酥炸|卡啦|天婦羅/.test(rawText)) {
+        extraKcal += 120;
+        tags.push('油炸 +120kcal');
+      } else if (/煎|香煎/.test(rawText)) {
+        extraKcal += 45;
+        tags.push('煎製 +45kcal');
+      } else if (/炒/.test(rawText)) {
+        extraKcal += 50;
+        tags.push('快炒 +50kcal');
+      } else if (/滷/.test(rawText)) {
+        extraKcal += 25;
+        tags.push('滷製 +25kcal');
+      }
+
+      // 清理關鍵字以便模糊比對
+      const cleanKw = rawText
+        .replace(/(\d+(?:\.\d+)?)\s*(?:g|克|公克)/gi, '')
+        .replace(/半碗|半份|半顆|半個|半條|兩顆|2顆|二顆|兩份|2份|兩個|2個|兩碗|2碗|兩片|2片|兩根|2根|三顆|3顆|三份|3份|大碗|大份|小碗|小份|一顆|1顆|一個|1個|一份|1份|一碗|1碗|一杯|1杯/g, '')
+        .trim()
+        .toLowerCase();
+
+      return { mult, extraKcal, tags, cleanKw };
+    }
+
+    function runLocalFuzzyEstimate(inputText) {
+      const box = document.getElementById('local-suggest-box');
+      const list = document.getElementById('local-suggest-list');
+      const badge = document.getElementById('local-modifier-badge');
+      const trimmed = inputText.trim();
+
+      if (!trimmed) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const allFoods = getAllFoods();
+      const segments = trimmed.split(/[+＋、,，]|和|跟/).map(s => s.trim()).filter(Boolean);
+
+      // 若包含多樣食物（例如「乾意麵小碗＋燙青菜」），嘗試組合加總
+      let combinedItems = [];
+      if (segments.length > 1) {
+        segments.forEach(seg => {
+          const parsed = parsePortionAndCooking(seg);
+          const match = findBestFoodMatches(parsed.cleanKw || seg, allFoods, 1)[0];
+          if (match) {
+            combinedItems.push({
+              name: seg,
+              kcal: Math.round(match.kcal * parsed.mult + parsed.extraKcal),
+              protein: Math.round(match.protein * parsed.mult * 10) / 10,
+            });
+          }
+        });
+      }
+
+      const parsedMain = parsePortionAndCooking(trimmed);
+      const matches = findBestFoodMatches(parsedMain.cleanKw || trimmed, allFoods, 5);
+
+      badge.textContent = parsedMain.tags.length > 0 ? `辨識調整：${parsedMain.tags.join('、')}` : '';
+
+      let html = '';
+      if (combinedItems.length > 1) {
+        const sumK = combinedItems.reduce((s, i) => s + i.kcal, 0);
+        const sumP = Math.round(combinedItems.reduce((s, i) => s + i.protein, 0) * 10) / 10;
+        html += `
+          <div data-est-name="${trimmed.replace(/"/g, '&quot;')}" data-est-kcal="${sumK}" data-est-pro="${sumP}" class="pick-local-btn cursor-pointer flex items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-emerald-900">✨ 組合自動加總：${trimmed}</div>
+              <div class="text-[11px] text-emerald-700 mt-0.5">估算共 <strong>${sumK} kcal</strong> • 蛋白質 <strong>${sumP}g</strong></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shrink-0">帶入</span>
+          </div>
+        `;
+      }
+
+      if (matches.length > 0) {
+        html += matches.map(f => {
+          const k = Math.round(f.kcal * parsedMain.mult + parsedMain.extraKcal);
+          const p = Math.round(f.protein * parsedMain.mult * 10) / 10;
+          const displayName = parsedMain.tags.length > 0 ? `${trimmed}` : f.name;
+          return `
+            <div data-est-name="${displayName.replace(/"/g, '&quot;')}" data-est-kcal="${k}" data-est-pro="${p}" class="pick-local-btn cursor-pointer flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${f.cat}</span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${f.name}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">估算：<strong class="text-slate-800">${k} kcal</strong> • 蛋白 <strong class="text-teal-600">${p}g</strong></div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold shrink-0">帶入</span>
+            </div>
+          `;
+        }).join('');
+      } else if (!html) {
+        html = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center justify-between gap-2">
+            <span>本地資料庫找不到「${trimmed}」，請點上方 <strong>✨ AI 估算</strong> 精準換算！</span>
+            <button type="button" id="btn-manual-open" class="text-emerald-700 font-bold underline shrink-0">手動輸入</button>
+          </div>
+        `;
+      }
+
+      list.innerHTML = html;
+      box.classList.remove('hidden');
+
+      list.querySelectorAll('.pick-local-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          openEstimateConfirmPanel({
+            source: '本地即時估算',
+            name: el.dataset.estName,
+            kcal: Number(el.dataset.estKcal),
+            protein: Number(el.dataset.estPro),
+            note: parsedMain.tags.length > 0 ? `已套用辨識調整：${parsedMain.tags.join('、')}（可自由微調數值）` : '',
+          });
+        });
+      });
+
+      const manualBtn = document.getElementById('btn-manual-open');
+      if (manualBtn) {
+        manualBtn.addEventListener('click', () => {
+          openEstimateConfirmPanel({
+            source: '手動輸入',
+            name: trimmed,
+            kcal: 0,
+            protein: 0,
+            note: '請自行填寫估算的熱量與蛋白質。',
+          });
+        });
+      }
+    }
+
+    function findBestFoodMatches(kw, foods, limit = 5) {
+      if (!kw) return [];
+      const scored = [];
+      foods.forEach(f => {
+        const text = `${f.name} ${f.aliases || ''}`.toLowerCase();
+        let score = 0;
+        if (f.name.toLowerCase() === kw) score += 100;
+        else if (f.name.toLowerCase().includes(kw)) score += 60;
+        else if (text.includes(kw)) score += 45;
+        else {
+          // 雙字或單字重疊比對
+          let hits = 0;
+          for (let i = 0; i < kw.length; i++) {
+            if (text.includes(kw[i])) hits++;
+          }
+          if (hits >= Math.max(2, Math.ceil(kw.length * 0.6))) {
+            score += hits * 8;
+          }
+        }
+        if (score > 0) scored.push({ food: f, score });
+      });
+      return scored.sort((a, b) => b.score - a.score).slice(0, limit).map(x => x.food);
+    }
+
+    function openEstimateConfirmPanel({ source, name, kcal, protein, note }) {
+      const panel = document.getElementById('estimate-confirm-panel');
+      document.getElementById('est-source-badge').textContent = source;
+      document.getElementById('est-name').value = name;
+      document.getElementById('est-kcal').value = Math.round(kcal);
+      document.getElementById('est-protein').value = Math.round(protein * 10) / 10;
+      const noteEl = document.getElementById('est-note-text');
+      if (note) {
+        noteEl.textContent = `💡 ${note}`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+      panel.classList.remove('hidden');
+      document.getElementById('local-suggest-box').classList.add('hidden');
+    }
+
+    // 呼叫 Gemini API 進行精準熱量與蛋白質估算（含指數退避重試）
+    async function callGeminiEstimate(foodQuery) {
+      const apiKey = ""; // 執行環境會自動注入
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `請以台灣常見外食、超商或家常份量，估算以下食物的總熱量（kcal）與蛋白質（g），並給一句 30 字以內的繁體中文營養簡評（使用者目前正在減脂且不吃牛）：「${foodQuery}」`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              foodName: { type: "STRING", description: "整理後的食物名稱（繁體中文）" },
+              calories: { type: "NUMBER", description: "預估總熱量（kcal，整數）" },
+              protein: { type: "NUMBER", description: "預估總蛋白質（克，可至小數點第一位）" },
+              note: { type: "STRING", description: "簡短營養提醒或份量假設（繁體中文）" }
+            },
+            required: ["foodName", "calories", "protein", "note"]
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return JSON.parse(text);
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. 畫面渲染：頂部、今日飲食與運動、食物庫、體重趨勢
     // =========================================================================
     function renderHeader() {
       const todayStr = getInitialDate();
-      const left = Math.max(0, daysBetween(todayStr, TARGET_DATE));
-      document.getElementById('dash-countdown').textContent = left;
+      document.getElementById('dash-countdown').textContent = Math.max(0, daysBetween(todayStr, TARGET_DATE));
 
       const sortedW = [...appState.weights].sort((a, b) => a.date.localeCompare(b.date));
       const latestW = sortedW[sortedW.length - 1]?.weight ?? START_WEIGHT;
@@ -841,15 +1064,11 @@
       document.getElementById('dash-weight-bar').style.width = `${pct}%`;
       document.getElementById('dash-weight-diff').textContent = diff <= 0 ? '🎉 已達成 65kg 目標！' : `已減 ${lost.toFixed(1)} kg • 還差 ${diff} kg`;
 
-      const dateStr = appState.selectedDate;
-      const plan = WEEKLY_PLANS[parseDate(dateStr).getDay()];
-      document.getElementById('date-picker').value = dateStr;
+      const plan = WEEKLY_PLANS[parseDate(appState.selectedDate).getDay()];
+      document.getElementById('date-picker').value = appState.selectedDate;
       document.getElementById('header-weekday-tag').textContent = `${plan.dayName} • ${plan.tag}`;
     }
 
-    // =========================================================================
-    // 5. 分頁一：今日飲食與運動打卡
-    // =========================================================================
     function getDayWorkouts(dateStr) {
       const plan = WEEKLY_PLANS[parseDate(dateStr).getDay()];
       const custom = appState.customWorkouts[dateStr] || [];
@@ -864,53 +1083,59 @@
       const checks = appState.workoutChecks[dateStr] || {};
       const workouts = getDayWorkouts(dateStr);
 
-      // 1. 營養與消耗統計
+      // 1. 儀表板數據
       const eatenKcal = Math.round(logs.reduce((s, i) => s + i.kcal, 0));
       const eatenPro = Math.round(logs.reduce((s, i) => s + i.protein, 0) * 10) / 10;
       const burnKcal = workouts.all.reduce((s, w) => s + (checks[w.id] ? (w.kcal || 0) : 0), 0);
       const goalKcal = appState.goals.kcal;
       const goalPro = appState.goals.protein;
       const remain = goalKcal - eatenKcal;
-      const pct = Math.min(100, Math.round((eatenKcal / goalKcal) * 100));
+      const calPct = Math.min(100, Math.round((eatenKcal / goalKcal) * 100));
+      const proPct = Math.min(100, Math.round((eatenPro / goalPro) * 100));
 
       document.getElementById('label-goal-kcal').textContent = goalKcal.toLocaleString();
       document.getElementById('label-goal-protein').textContent = goalPro;
+      document.getElementById('stat-goal-kcal-inline').textContent = goalKcal.toLocaleString();
+      document.getElementById('stat-goal-protein-inline').textContent = goalPro;
       document.getElementById('stat-eaten-kcal').textContent = eatenKcal.toLocaleString();
       document.getElementById('stat-burn-kcal').textContent = burnKcal.toLocaleString();
       document.getElementById('stat-protein-g').textContent = eatenPro;
+      document.getElementById('stat-protein-pct').textContent = `${proPct}%`;
+      document.getElementById('daily-protein-bar').style.width = `${proPct}%`;
 
+      const dinnerTag = document.getElementById('dinner-budget-tag');
       const remainEl = document.getElementById('stat-remain-kcal');
-      const remainLabel = document.getElementById('stat-remain-label');
       if (remain >= 0) {
-        remainLabel.textContent = '剩餘可用熱量';
-        remainEl.innerHTML = `${remain.toLocaleString()} <span class="text-xs font-normal">kcal</span>`;
-        remainEl.className = 'text-lg sm:text-xl font-black text-emerald-600';
+        remainEl.textContent = `剩 ${remain.toLocaleString()} kcal`;
+        remainEl.className = 'text-xs font-bold text-emerald-600';
+        dinnerTag.textContent = `晚餐/剩餘額度：${remain.toLocaleString()} kcal`;
+        dinnerTag.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md';
       } else {
-        remainLabel.textContent = '已超出熱量';
-        remainEl.innerHTML = `${Math.abs(remain).toLocaleString()} <span class="text-xs font-normal">kcal</span>`;
-        remainEl.className = 'text-lg sm:text-xl font-black text-rose-600';
+        remainEl.textContent = `超標 ${Math.abs(remain).toLocaleString()} kcal`;
+        remainEl.className = 'text-xs font-bold text-rose-600';
+        dinnerTag.textContent = `今日已超出 ${Math.abs(remain).toLocaleString()} kcal`;
+        dinnerTag.className = 'text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md';
       }
 
       const bar = document.getElementById('daily-cal-bar');
-      bar.style.width = `${pct}%`;
+      bar.style.width = `${calPct}%`;
       const statusBadge = document.getElementById('daily-cal-status');
       if (eatenKcal > goalKcal + 100) {
-        bar.className = 'bg-rose-500 h-3 rounded-full transition-all duration-300';
-        statusBadge.textContent = '超過目標提醒';
+        bar.className = 'bg-rose-500 h-2.5 rounded-full transition-all duration-300';
+        statusBadge.textContent = '熱量超標提醒';
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
       } else if (eatenKcal > goalKcal) {
-        bar.className = 'bg-amber-400 h-3 rounded-full transition-all duration-300';
+        bar.className = 'bg-amber-400 h-2.5 rounded-full transition-all duration-300';
         statusBadge.textContent = '微幅超出';
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700';
       } else {
-        bar.className = 'bg-emerald-500 h-3 rounded-full transition-all duration-300';
+        bar.className = 'bg-emerald-500 h-2.5 rounded-full transition-all duration-300';
         statusBadge.textContent = '控制良好';
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
       }
-      document.getElementById('daily-cal-pct-text').textContent = `${Math.round((eatenKcal / goalKcal) * 100)}%`;
-      document.getElementById('daily-cal-target-text').textContent = `目標 ${goalKcal.toLocaleString()} kcal`;
 
-      // 2. 依餐別渲染「我吃的東西」
+      // 2. 今日飲食紀錄（依餐別）
+      document.getElementById('daily-log-count').textContent = `${logs.length} 項`;
       const groupsContainer = document.getElementById('daily-food-groups');
       groupsContainer.innerHTML = MEAL_SLOTS.map(slot => {
         const items = logs.filter(i => i.slot === slot.key);
@@ -919,22 +1144,22 @@
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-100/80 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-extrabold text-slate-800">${slot.label}</span>
-                <span class="text-xs font-bold text-slate-500">${slotKcal} kcal • 蛋白 ${slotPro}g</span>
-              </div>
-              <button type="button" data-quick-slot="${slot.key}" class="quick-add-slot-btn text-xs font-bold text-emerald-700 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition">＋ 加入</button>
+              <span class="text-sm font-extrabold text-slate-800">${slot.label}</span>
+              <span class="text-xs font-bold text-slate-500">${slotKcal} kcal • 蛋白 ${slotPro}g</span>
             </div>
             <div class="p-2.5 space-y-1.5">
               ${items.length === 0
-                ? `<div class="text-center py-2.5 text-xs text-slate-400">尚未記錄${slot.label.slice(2)}</div>`
+                ? `<div class="text-center py-2 text-xs text-slate-400">尚未記錄</div>`
                 : items.map(item => `
                   <div class="flex items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs">
                     <div class="min-w-0">
                       <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
-                      <div class="text-[11px] text-slate-500">${item.portion} 份 • <strong class="text-slate-700">${item.kcal} kcal</strong> • 蛋白 <strong class="text-emerald-600">${item.protein}g</strong></div>
+                      <div class="text-[11px] text-slate-500"><strong class="text-slate-700">${item.kcal} kcal</strong> • 蛋白 <strong class="text-teal-600">${item.protein}g</strong></div>
                     </div>
-                    <button type="button" data-del-log="${item.id}" class="del-food-log-btn px-2 py-1 rounded-lg text-xs font-bold text-rose-500 hover:bg-rose-50 transition shrink-0">刪除</button>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-edit-log="${item.id}" class="edit-food-log-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100 transition">編輯</button>
+                      <button type="button" data-del-log="${item.id}" class="del-food-log-btn px-2 py-1 rounded-lg text-xs font-bold text-rose-500 hover:bg-rose-50 transition">刪除</button>
+                    </div>
                   </div>
                 `).join('')
               }
@@ -943,53 +1168,24 @@
         `;
       }).join('');
 
-      groupsContainer.querySelectorAll('.quick-add-slot-btn').forEach(btn => {
-        btn.addEventListener('click', () => openAddFoodModal(btn.dataset.quickSlot));
+      groupsContainer.querySelectorAll('.edit-food-log-btn').forEach(btn => {
+        btn.addEventListener('click', () => openEditFoodModal(btn.dataset.editLog));
       });
       groupsContainer.querySelectorAll('.del-food-log-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.delLog;
-          appState.foodLogs[dateStr] = (appState.foodLogs[dateStr] || []).filter(i => String(i.id) !== String(id));
+          appState.foodLogs[dateStr] = (appState.foodLogs[dateStr] || []).filter(i => String(i.id) !== String(btn.dataset.delLog));
           saveState();
           renderDailyTab();
         });
       });
 
-      // 3. 推薦無牛菜單參考
-      document.getElementById('rec-menu-day-badge').textContent = plan.dayName;
-      const recBody = document.getElementById('rec-menu-body');
-      recBody.innerHTML = plan.meals.map((m, idx) => {
-        const slotObj = MEAL_SLOTS.find(s => s.key === m.slot);
-        return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 mb-0.5">
-                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">${slotObj.label}</span>
-                <span class="text-xs font-bold text-slate-500">${m.kcal} kcal • 蛋白 ${m.protein}g</span>
-              </div>
-              <div class="text-xs sm:text-sm font-semibold text-slate-800">${m.name}</div>
-            </div>
-            <button type="button" data-rec-idx="${idx}" class="apply-rec-btn shrink-0 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">一鍵帶入</button>
-          </div>
-        `;
-      }).join('');
-
-      recBody.querySelectorAll('.apply-rec-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = plan.meals[Number(btn.dataset.recIdx)];
-          addFoodEntry(dateStr, m.slot, m.name, m.kcal, m.protein, 1);
-          showToast(`已帶入：${m.name}`);
-        });
-      });
-
-      // 4. 運動打卡清單
+      // 3. 運動課表打卡
       document.getElementById('workout-subtitle').textContent = plan.workoutSubtitle;
       const doneW = workouts.all.filter(w => checks[w.id]).length;
       document.getElementById('workout-done-badge').textContent = `${doneW}/${workouts.all.length} 完成`;
 
-      const wList = document.getElementById('daily-workout-list');
       const mainWorkouts = [...workouts.base, ...workouts.custom];
-      wList.innerHTML = mainWorkouts.map(w => {
+      document.getElementById('daily-workout-list').innerHTML = mainWorkouts.map(w => {
         const isChecked = !!checks[w.id];
         const isCustom = String(w.id).startsWith('cw_');
         return `
@@ -1006,7 +1202,7 @@
         `;
       }).join('');
 
-      // 5. 火鍋日補償加碼
+      // 4. 火鍋日補償模式 + 無牛火鍋防雷小抄
       const hpToggle = document.getElementById('toggle-hotpot-mode');
       const hpOn = !!appState.hotpotMode[dateStr];
       hpToggle.checked = hpOn;
@@ -1024,12 +1220,19 @@
               </div>
             </label>
           `;
-        }).join('');
+        }).join('') + `
+          <div class="bg-white/90 rounded-xl p-3 border border-amber-200 text-[11px] text-amber-900 space-y-1 leading-relaxed">
+            <div class="font-extrabold text-amber-800">🛡️ 無牛火鍋點餐防雷小抄</div>
+            <div>• <strong>湯底</strong>：昆布、蔬菜、番茄優先（避開麻辣、牛奶起司）</div>
+            <div>• <strong>主菜</strong>：白蝦/蛤蜊海鮮、去皮雞腿、豬里肌（避開豬五花）</div>
+            <div>• <strong>沾醬</strong>：醬油＋蔥薑蒜＋蘿蔔泥＋白醋（跳過沙茶與胡麻醬）</div>
+            <div>• <strong>順序</strong>：先菜盤菇類 → 再吃肉與海鮮 → 最後冬粉或半碗飯</div>
+          </div>
+        `;
       } else {
         hpBox.classList.add('hidden');
       }
 
-      // 綁定運動勾選事件
       document.querySelectorAll('.workout-cb').forEach(cb => {
         cb.addEventListener('change', (e) => {
           if (!appState.workoutChecks[dateStr]) appState.workoutChecks[dateStr] = {};
@@ -1041,15 +1244,14 @@
 
       document.querySelectorAll('.del-cw-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.delCw;
-          appState.customWorkouts[dateStr] = (appState.customWorkouts[dateStr] || []).filter(x => x.id !== id);
+          appState.customWorkouts[dateStr] = (appState.customWorkouts[dateStr] || []).filter(x => x.id !== btn.dataset.delCw);
           saveState();
           renderDailyTab();
         });
       });
     }
 
-    function addFoodEntry(dateStr, slot, name, kcal, protein, portion) {
+    function addFoodEntry(dateStr, slot, name, kcal, protein) {
       if (!appState.foodLogs[dateStr]) appState.foodLogs[dateStr] = [];
       appState.foodLogs[dateStr].push({
         id: Date.now() + Math.random(),
@@ -1057,210 +1259,90 @@
         name,
         kcal: Math.round(kcal),
         protein: Math.round(protein * 10) / 10,
-        portion,
       });
       saveState();
       renderDailyTab();
     }
 
-    // =========================================================================
-    // 6. 加入食物 Modal 邏輯
-    // =========================================================================
-    function openAddFoodModal(defaultSlot = 'lunch') {
-      modalSlot = defaultSlot;
-      document.getElementById('modal-date-label').textContent = appState.selectedDate;
-      updateModalSlotUI();
-      renderModalFoodDB();
-      const m = document.getElementById('add-food-modal');
+    function openEditFoodModal(id) {
+      const logs = appState.foodLogs[appState.selectedDate] || [];
+      const item = logs.find(i => String(i.id) === String(id));
+      if (!item) return;
+      document.getElementById('ef-id').value = item.id;
+      document.getElementById('ef-slot').value = item.slot;
+      document.getElementById('ef-name').value = item.name;
+      document.getElementById('ef-kcal').value = item.kcal;
+      document.getElementById('ef-protein').value = item.protein;
+      const m = document.getElementById('edit-food-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
 
-    function closeAddFoodModal() {
-      const m = document.getElementById('add-food-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function updateModalSlotUI() {
-      document.querySelectorAll('.modal-slot-btn').forEach(btn => {
-        const active = btn.dataset.mealSlot === modalSlot;
-        btn.className = `modal-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
-      });
-    }
-
-    function renderModalFoodDB() {
-      const cats = ['全部', '超商/外食', '自煮原型', '火鍋專區', '飲料點心', '我的自訂'];
-      const catBox = document.getElementById('modal-categories');
+    function renderFoodDBTab() {
+      const cats = ['全部', '超商', '外食麵飯', '早餐店', '自煮原型', '火鍋專區', '飲料點心', '我的自訂'];
+      const catBox = document.getElementById('db-categories');
       catBox.innerHTML = cats.map(c => `
-        <button type="button" data-mcat="${c}" class="mcat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${modalCategory === c ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
+        <button type="button" data-dcat="${c}" class="dcat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${dbCategory === c ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
       `).join('');
-
-      catBox.querySelectorAll('.mcat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          modalCategory = btn.dataset.mcat;
-          renderModalFoodDB();
-        });
+      catBox.querySelectorAll('.dcat-btn').forEach(btn => {
+        btn.addEventListener('click', () => { dbCategory = btn.dataset.dcat; renderFoodDBTab(); });
       });
 
-      const kw = document.getElementById('modal-food-search').value.trim().toLowerCase();
-      const portion = parseFloat(document.getElementById('modal-portion-input').value) || 1;
+      const kw = document.getElementById('db-search').value.trim().toLowerCase();
       const filtered = getAllFoods().filter(f => {
-        const okCat = modalCategory === '全部' || f.cat === modalCategory;
-        const okKw = !kw || f.name.toLowerCase().includes(kw);
+        const okCat = dbCategory === '全部' || f.cat === dbCategory;
+        const okKw = !kw || `${f.name} ${f.aliases || ''}`.toLowerCase().includes(kw);
         return okCat && okKw;
       });
 
-      const list = document.getElementById('modal-food-list');
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">找不到符合的食物，可切換到「自由輸入自訂食物」新增！</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(f => {
-        const k = Math.round(f.kcal * portion);
-        const p = Math.round(f.protein * portion * 10) / 10;
-        return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 bg-slate-50/60 transition">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${f.cat}</span>
-                <span class="text-sm font-bold text-slate-800 truncate">${f.name}</span>
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">${portion} 份：<strong class="text-slate-800">${k} kcal</strong> • 蛋白 <strong class="text-emerald-600">${p}g</strong></div>
-            </div>
-            <button type="button" data-add-fid="${f.id}" class="modal-add-btn shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95">＋ 加入</button>
-          </div>
-        `;
-      }).join('');
-
-      list.querySelectorAll('.modal-add-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const f = getAllFoods().find(x => x.id === btn.dataset.addFid);
-          if (!f) return;
-          const mult = parseFloat(document.getElementById('modal-portion-input').value) || 1;
-          addFoodEntry(appState.selectedDate, modalSlot, f.name, f.kcal * mult, f.protein * mult, mult);
-          showToast(`已加入 ${f.name} (${Math.round(f.kcal * mult)} kcal)`);
-        });
-      });
-    }
-
-    // =========================================================================
-    // 7. 分頁二：獨立熱量計算器 & 自訂食物庫管理
-    // =========================================================================
-    function renderCalculatorTab() {
-      const cats = ['全部', '火鍋專區', '超商/外食', '自煮原型', '飲料點心', '我的自訂'];
-      const catBox = document.getElementById('calc-categories');
-      catBox.innerHTML = cats.map(c => `
-        <button type="button" data-ccat="${c}" class="ccat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${calcCategory === c ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
-      `).join('');
-      catBox.querySelectorAll('.ccat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          calcCategory = btn.dataset.ccat;
-          renderCalculatorTab();
-        });
-      });
-
-      const kw = document.getElementById('calc-search').value.trim().toLowerCase();
-      const filtered = getAllFoods().filter(f => (calcCategory === '全部' || f.cat === calcCategory) && (!kw || f.name.toLowerCase().includes(kw)));
-      const dbList = document.getElementById('calc-db-list');
-      dbList.innerHTML = filtered.map(f => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-emerald-300 transition">
+      const grid = document.getElementById('db-food-grid');
+      grid.innerHTML = filtered.map(f => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-emerald-300 transition">
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${f.name}</div>
-            <div class="text-[11px] text-slate-500">${f.cat} • ${f.kcal} kcal • 蛋白 ${f.protein}g</div>
+            <div class="text-[11px] text-slate-500">${f.cat} • <strong>${f.kcal} kcal</strong> • 蛋白 <strong class="text-teal-600">${f.protein}g</strong></div>
           </div>
-          <button type="button" data-sp-add="${f.id}" class="sp-add-btn shrink-0 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">＋ 試算</button>
+          <button type="button" data-db-add="${f.id}" class="db-add-btn shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95">＋加入</button>
         </div>
       `).join('');
 
-      dbList.querySelectorAll('.sp-add-btn').forEach(btn => {
+      grid.querySelectorAll('.db-add-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const f = getAllFoods().find(x => x.id === btn.dataset.spAdd);
+          const f = getAllFoods().find(x => x.id === btn.dataset.dbAdd);
           if (!f) return;
-          const existing = scratchpad.find(s => s.id === f.id);
-          if (existing) existing.portion = Math.round((existing.portion + 0.5) * 10) / 10;
-          else scratchpad.push({ id: f.id, name: f.name, baseKcal: f.kcal, baseProtein: f.protein, portion: 1 });
-          renderScratchpad();
+          const slot = document.getElementById('db-target-slot').value;
+          addFoodEntry(appState.selectedDate, slot, f.name, f.kcal, f.protein);
+          showToast(`已加入：${f.name} (${f.kcal} kcal)`);
         });
       });
 
-      renderScratchpad();
-      renderCustomFoodManager();
-    }
-
-    function renderScratchpad() {
-      const totalK = Math.round(scratchpad.reduce((s, i) => s + i.baseKcal * i.portion, 0));
-      const totalP = Math.round(scratchpad.reduce((s, i) => s + i.baseProtein * i.portion, 0) * 10) / 10;
-      document.getElementById('sp-total-kcal').textContent = totalK.toLocaleString();
-      document.getElementById('sp-total-protein').textContent = totalP;
-
-      const list = document.getElementById('scratchpad-list');
-      if (scratchpad.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">從左側點選食物開始試算熱量</div>`;
-        return;
-      }
-
-      list.innerHTML = scratchpad.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-slate-800 truncate">${item.name}</div>
-            <div class="text-[11px] text-slate-500">${Math.round(item.baseKcal * item.portion)} kcal • 蛋白 ${Math.round(item.baseProtein * item.portion * 10) / 10}g</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-sp-minus="${idx}" class="sp-minus w-6 h-6 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs">－</button>
-            <span class="text-xs font-bold w-7 text-center">${item.portion}</span>
-            <button type="button" data-sp-plus="${idx}" class="sp-plus w-6 h-6 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-bold text-xs">＋</button>
-          </div>
-        </div>
-      `).join('');
-
-      list.querySelectorAll('.sp-minus').forEach(b => b.addEventListener('click', () => {
-        const i = Number(b.dataset.spMinus);
-        scratchpad[i].portion = Math.round((scratchpad[i].portion - 0.5) * 10) / 10;
-        if (scratchpad[i].portion <= 0) scratchpad.splice(i, 1);
-        renderScratchpad();
-      }));
-      list.querySelectorAll('.sp-plus').forEach(b => b.addEventListener('click', () => {
-        const i = Number(b.dataset.spPlus);
-        scratchpad[i].portion = Math.round((scratchpad[i].portion + 0.5) * 10) / 10;
-        renderScratchpad();
-      }));
-    }
-
-    function renderCustomFoodManager() {
+      // 我的常用食物庫
       const box = document.getElementById('custom-food-manager-list');
       if (appState.customFoods.length === 0) {
-        box.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-400">尚未建立自訂食物，可在上方新增常用餐點</div>`;
-        return;
-      }
-      box.innerHTML = appState.customFoods.map(f => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-800 truncate">${f.name}</div>
-            <div class="text-[11px] text-slate-500">${f.kcal} kcal • 蛋白 ${f.protein}g</div>
+        box.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-400">尚未建立自訂食物</div>`;
+      } else {
+        box.innerHTML = appState.customFoods.map(f => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 truncate">${f.name}</div>
+              <div class="text-[11px] text-slate-500">${f.kcal} kcal • 蛋白 ${f.protein}g</div>
+            </div>
+            <button type="button" data-del-cf="${f.id}" class="del-cf-btn text-xs font-bold text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg">刪除</button>
           </div>
-          <button type="button" data-del-cf="${f.id}" class="del-cf-btn text-xs font-bold text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg">刪除</button>
-        </div>
-      `).join('');
-
-      box.querySelectorAll('.del-cf-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.customFoods = appState.customFoods.filter(x => x.id !== btn.dataset.delCf);
-          saveState();
-          renderCalculatorTab();
-          showToast('已刪除自訂食物', 'info');
+        `).join('');
+        box.querySelectorAll('.del-cf-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.customFoods = appState.customFoods.filter(x => x.id !== btn.dataset.delCf);
+            saveState();
+            renderFoodDBTab();
+            showToast('已刪除自訂食物', 'info');
+          });
         });
-      });
+      }
     }
 
-    // =========================================================================
-    // 8. 分頁三：體重趨勢 (SVG 圖表) 與總覽統計
-    // =========================================================================
     function renderOverviewTab() {
       document.getElementById('weight-date').value = appState.selectedDate;
-
-      // 統計摘要
       const loggedDates = Object.keys(appState.foodLogs).filter(d => (appState.foodLogs[d] || []).length > 0);
       const totalWorkouts = Object.values(appState.workoutChecks).reduce((sum, obj) => sum + Object.values(obj).filter(Boolean).length, 0);
       let avgKcal = 0;
@@ -1272,7 +1354,6 @@
       document.getElementById('ov-workouts-done').textContent = totalWorkouts;
       document.getElementById('ov-avg-kcal').textContent = avgKcal.toLocaleString();
 
-      // 歷史體重列表
       const sorted = [...appState.weights].sort((a, b) => b.date.localeCompare(a.date));
       const list = document.getElementById('weight-history-list');
       list.innerHTML = sorted.map(w => `
@@ -1316,7 +1397,6 @@
       };
       const getY = (val) => pad.top + ((maxW - val) / (maxW - minW)) * plotH;
 
-      // 水平格線
       let gridLines = '';
       for (let w = minW; w <= maxW; w++) {
         const y = getY(w);
@@ -1324,25 +1404,10 @@
         gridLines += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${w}kg</text>`;
       }
 
-      // 理想線 (70kg -> 65kg)
       const idealLine = `<line x1="${getX(START_DATE)}" y1="${getY(START_WEIGHT)}" x2="${getX(TARGET_DATE)}" y2="${getY(TARGET_WEIGHT)}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" />`;
-
-      // 實際折線與資料點
       const pointsStr = data.map(d => `${getX(d.date)},${getY(d.weight)}`).join(' ');
-      const actualLine = data.length > 1
-        ? `<polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round" points="${pointsStr}" />`
-        : '';
-
-      const dots = data.map(d => {
-        const cx = getX(d.date), cy = getY(d.weight);
-        return `
-          <circle cx="${cx}" cy="${cy}" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5">
-            <title>${d.date}: ${d.weight} kg</title>
-          </circle>
-        `;
-      }).join('');
-
-      // X 軸日期標籤
+      const actualLine = data.length > 1 ? `<polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round" points="${pointsStr}" />` : '';
+      const dots = data.map(d => `<circle cx="${getX(d.date)}" cy="${getY(d.weight)}" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"><title>${d.date}: ${d.weight} kg</title></circle>`).join('');
       const xLabels = [
         { date: START_DATE, label: '12/21' },
         { date: '2027-01-15', label: '01/15' },
@@ -1350,33 +1415,23 @@
         { date: TARGET_DATE, label: '03/03' },
       ].map(l => `<text x="${getX(l.date)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">${l.label}</text>`).join('');
 
-      wrapper.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-h-[280px] overflow-visible">
-          ${gridLines}
-          ${idealLine}
-          ${actualLine}
-          ${dots}
-          ${xLabels}
-        </svg>
-      `;
+      wrapper.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-h-[280px] overflow-visible">${gridLines}${idealLine}${actualLine}${dots}${xLabels}</svg>`;
     }
 
     // =========================================================================
-    // 9. 事件綁定與初始化
+    // 6. 事件綁定與初始化
     // =========================================================================
     function initEvents() {
       // 主分頁切換
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.className = 'tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
-          });
+          document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100');
           btn.className = 'tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white shadow-xs';
           document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
           document.getElementById(`tab-${t}`).classList.remove('hidden');
           if (t === 'overview') renderOverviewTab();
-          if (t === 'calculator') renderCalculatorTab();
+          if (t === 'calculator') renderFoodDBTab();
         });
       });
 
@@ -1386,7 +1441,129 @@
       document.getElementById('btn-today').addEventListener('click', () => { appState.selectedDate = getInitialDate(); renderAll(); });
       document.getElementById('date-picker').addEventListener('change', (e) => { if (e.target.value) { appState.selectedDate = e.target.value; renderAll(); } });
 
-      // 編輯每日目標
+      // 專屬日常一鍵打卡
+      document.getElementById('quick-breakfast').addEventListener('click', () => {
+        addFoodEntry(appState.selectedDate, 'breakfast', '09:00 固定早餐 (2蛋+地瓜+無糖豆漿)', 500, 32);
+        showToast('已一鍵打卡：09:00 固定早餐 (500 kcal / 32g)');
+      });
+      document.getElementById('quick-lunch').addEventListener('click', () => {
+        addFoodEntry(appState.selectedDate, 'lunch', '13:00 輕午餐 (雞胸肉 1 份)', 150, 26);
+        showToast('已一鍵打卡：13:00 輕午餐 (150 kcal / 26g)');
+      });
+      document.getElementById('quick-snack').addEventListener('click', () => {
+        addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1);
+        showToast('已一鍵打卡：運動前補給 (105 kcal / 1g)');
+      });
+
+      // 智慧輸入框餐別選擇
+      document.querySelectorAll('.smart-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSmartSlot = btn.dataset.slot;
+          document.querySelectorAll('.smart-slot-btn').forEach(b => {
+            const active = b.dataset.slot === activeSmartSlot;
+            b.className = `smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+          });
+        });
+      });
+
+      // 智慧輸入框打字監聽
+      const smartInput = document.getElementById('smart-food-input');
+      const clearBtn = document.getElementById('btn-clear-smart-input');
+      smartInput.addEventListener('input', () => {
+        clearBtn.classList.toggle('hidden', !smartInput.value);
+        runLocalFuzzyEstimate(smartInput.value);
+      });
+      clearBtn.addEventListener('click', () => {
+        smartInput.value = '';
+        clearBtn.classList.add('hidden');
+        document.getElementById('local-suggest-box').classList.add('hidden');
+        document.getElementById('estimate-confirm-panel').classList.add('hidden');
+        smartInput.focus();
+      });
+
+      // ✨ AI 估算按鈕
+      const aiBtn = document.getElementById('btn-ai-estimate');
+      aiBtn.addEventListener('click', async () => {
+        const query = smartInput.value.trim();
+        if (!query) {
+          showToast('請先輸入你想吃的食物描述', 'info');
+          smartInput.focus();
+          return;
+        }
+        aiBtn.disabled = true;
+        document.getElementById('ai-btn-icon').innerHTML = '<span class="spinner"></span>';
+        document.getElementById('ai-btn-text').textContent = 'AI 換算中...';
+
+        try {
+          const res = await callGeminiEstimate(query);
+          openEstimateConfirmPanel({
+            source: '✨ AI 精準估算',
+            name: res.foodName || query,
+            kcal: Number(res.calories) || 0,
+            protein: Number(res.protein) || 0,
+            note: res.note || '',
+          });
+          showToast('AI 估算完成，可微調後加入！');
+        } catch (err) {
+          showToast('AI 暫時無法連線，已切換為手動/本地估算', 'error');
+          openEstimateConfirmPanel({
+            source: '手動 / 本地降級',
+            name: query,
+            kcal: 0,
+            protein: 0,
+            note: 'AI 呼叫失敗，請直接參考上方本地估算或手動輸入熱量與蛋白質。',
+          });
+        } finally {
+          aiBtn.disabled = false;
+          document.getElementById('ai-btn-icon').textContent = '✨';
+          document.getElementById('ai-btn-text').textContent = 'AI 估算熱量與蛋白質';
+        }
+      });
+
+      // 確認加入估算後的食物
+      document.getElementById('btn-close-est-panel').addEventListener('click', () => {
+        document.getElementById('estimate-confirm-panel').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-add-food').addEventListener('click', () => {
+        const name = document.getElementById('est-name').value.trim();
+        const kcal = Number(document.getElementById('est-kcal').value) || 0;
+        const protein = Number(document.getElementById('est-protein').value) || 0;
+        const saveCustom = document.getElementById('est-save-custom').checked;
+
+        if (!name) { showToast('請輸入食物名稱', 'error'); return; }
+        if (saveCustom) {
+          appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein });
+        }
+        addFoodEntry(appState.selectedDate, activeSmartSlot, name, kcal, protein);
+        smartInput.value = '';
+        clearBtn.classList.add('hidden');
+        document.getElementById('estimate-confirm-panel').classList.add('hidden');
+        document.getElementById('est-save-custom').checked = false;
+        showToast(`已加入：${name} (${kcal} kcal / ${protein}g)`);
+      });
+
+      // 編輯已記錄食物 Modal
+      document.getElementById('ef-cancel').addEventListener('click', () => {
+        document.getElementById('edit-food-modal').classList.add('hidden');
+      });
+      document.getElementById('edit-food-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('ef-id').value;
+        const logs = appState.foodLogs[appState.selectedDate] || [];
+        const item = logs.find(i => String(i.id) === String(id));
+        if (item) {
+          item.slot = document.getElementById('ef-slot').value;
+          item.name = document.getElementById('ef-name').value.trim();
+          item.kcal = Number(document.getElementById('ef-kcal').value) || 0;
+          item.protein = Number(document.getElementById('ef-protein').value) || 0;
+          saveState();
+          renderDailyTab();
+          showToast('已更新飲食紀錄');
+        }
+        document.getElementById('edit-food-modal').classList.add('hidden');
+      });
+
+      // 調整每日目標
       document.getElementById('btn-edit-goal').addEventListener('click', () => {
         document.getElementById('input-goal-kcal').value = appState.goals.kcal;
         document.getElementById('input-goal-protein').value = appState.goals.protein;
@@ -1394,8 +1571,7 @@
         m.classList.remove('hidden'); m.classList.add('flex');
       });
       document.getElementById('goal-cancel').addEventListener('click', () => {
-        const m = document.getElementById('goal-modal');
-        m.classList.add('hidden'); m.classList.remove('flex');
+        document.getElementById('goal-modal').classList.add('hidden');
       });
       document.getElementById('goal-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1404,72 +1580,10 @@
         saveState();
         document.getElementById('goal-modal').classList.add('hidden');
         renderDailyTab();
-        showToast('已更新每日營養目標');
+        showToast('已更新每日目標');
       });
 
-      // 開啟/關閉加入食物 Modal
-      document.getElementById('btn-open-add-food').addEventListener('click', () => openAddFoodModal('lunch'));
-      document.getElementById('close-food-modal').addEventListener('click', closeAddFoodModal);
-      document.querySelectorAll('.modal-slot-btn').forEach(btn => {
-        btn.addEventListener('click', () => { modalSlot = btn.dataset.mealSlot; updateModalSlotUI(); });
-      });
-      document.querySelectorAll('.modal-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.modalTab;
-          document.querySelectorAll('.modal-tab-btn').forEach(b => b.className = 'modal-tab-btn flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition');
-          btn.className = 'modal-tab-btn flex-1 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition';
-          document.getElementById('modal-panel-db').classList.toggle('hidden', target !== 'db');
-          document.getElementById('modal-panel-custom').classList.toggle('hidden', target !== 'custom');
-        });
-      });
-
-      document.getElementById('modal-food-search').addEventListener('input', renderModalFoodDB);
-      document.getElementById('modal-portion-input').addEventListener('input', renderModalFoodDB);
-      document.querySelectorAll('.quick-portion').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('modal-portion-input').value = btn.dataset.p;
-          renderModalFoodDB();
-        });
-      });
-
-      // Modal 自訂食物即時計算與送出
-      const updateMcPreview = () => {
-        const k = Number(document.getElementById('mc-kcal').value) || 0;
-        const p = Number(document.getElementById('mc-protein').value) || 0;
-        const mult = parseFloat(document.getElementById('mc-portion').value) || 1;
-        document.getElementById('mc-live-preview').textContent = `${Math.round(k * mult)} kcal • 蛋白質 ${Math.round(p * mult * 10) / 10}g`;
-      };
-      ['mc-kcal', 'mc-protein', 'mc-portion'].forEach(id => document.getElementById(id).addEventListener('input', updateMcPreview));
-
-      document.getElementById('modal-custom-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('mc-name').value.trim();
-        const kcal = Number(document.getElementById('mc-kcal').value) || 0;
-        const protein = Number(document.getElementById('mc-protein').value) || 0;
-        const portion = parseFloat(document.getElementById('mc-portion').value) || 1;
-        const saveDb = document.getElementById('mc-save-db').checked;
-
-        if (saveDb) {
-          appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein });
-        }
-        addFoodEntry(appState.selectedDate, modalSlot, name, kcal * portion, protein * portion, portion);
-        e.target.reset();
-        document.getElementById('mc-portion').value = 1;
-        document.getElementById('mc-save-db').checked = true;
-        updateMcPreview();
-        showToast(`已加入：${name}`);
-        closeAddFoodModal();
-      });
-
-      // 收合推薦菜單
-      document.getElementById('toggle-rec-menu').addEventListener('click', () => {
-        const body = document.getElementById('rec-menu-body');
-        const arrow = document.getElementById('rec-menu-arrow');
-        body.classList.toggle('hidden');
-        arrow.style.transform = body.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
-      });
-
-      // 新增自訂運動
+      // 自訂運動 & 火鍋模式
       document.getElementById('custom-workout-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('cw-name').value.trim();
@@ -1483,7 +1597,6 @@
         showToast(`已新增運動：${name}`);
       });
 
-      // 火鍋日補償模式開關
       document.getElementById('toggle-hotpot-mode').addEventListener('change', (e) => {
         appState.hotpotMode[appState.selectedDate] = e.target.checked;
         saveState();
@@ -1491,21 +1604,8 @@
         showToast(e.target.checked ? '已開啟火鍋日補償加碼 🍲' : '已關閉火鍋日加碼', 'info');
       });
 
-      // 分頁二：計算器搜尋與操作
-      document.getElementById('calc-search').addEventListener('input', renderCalculatorTab);
-      document.getElementById('btn-clear-scratchpad').addEventListener('click', () => { scratchpad = []; renderScratchpad(); });
-      document.getElementById('btn-sp-commit').addEventListener('click', () => {
-        if (scratchpad.length === 0) { showToast('請先在試算器中加入食物', 'info'); return; }
-        const slot = document.getElementById('sp-target-slot').value;
-        scratchpad.forEach(item => {
-          addFoodEntry(appState.selectedDate, slot, item.name, item.baseKcal * item.portion, item.baseProtein * item.portion, item.portion);
-        });
-        scratchpad = [];
-        renderScratchpad();
-        showToast('已一鍵加入今日飲食紀錄！');
-      });
-
-      // 分頁二：新增自訂食物庫
+      // 分頁二：食物庫搜尋與新增自訂
+      document.getElementById('db-search').addEventListener('input', renderFoodDBTab);
       document.getElementById('lib-custom-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('lib-c-name').value.trim();
@@ -1514,8 +1614,8 @@
         appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein });
         saveState();
         e.target.reset();
-        renderCalculatorTab();
-        showToast(`已儲存至我的常用食物庫：${name}`);
+        renderFoodDBTab();
+        showToast(`已加入我的常用食物庫：${name}`);
       });
 
       // 分頁三：體重與備份
@@ -1576,7 +1676,7 @@
     function renderAll() {
       renderHeader();
       renderDailyTab();
-      renderCalculatorTab();
+      renderFoodDBTab();
       renderOverviewTab();
     }
 
