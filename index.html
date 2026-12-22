@@ -271,10 +271,13 @@
                 ☀️ 09:00 固定早餐 <span class="text-amber-700 font-normal">(2蛋+地瓜+無糖豆漿｜500 kcal / 32g)</span>
               </button>
               <button type="button" id="quick-lunch" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition active:scale-95 text-left">
-                🍗 13:00 輕午餐 <span class="text-emerald-700 font-normal">(雞胸肉1份｜150 kcal / 26g)</span>
+                🍗 13:00 輕午餐 <span class="text-emerald-700 font-normal">(舒肥雞胸肉｜145 kcal / 26g)</span>
               </button>
               <button type="button" id="quick-snack" class="px-3 py-2 rounded-xl bg-yellow-50 hover:bg-yellow-100 border border-yellow-200 text-yellow-900 text-xs font-bold transition active:scale-95 text-left">
-                🍌 運動前補給 <span class="text-yellow-700 font-normal">(香蕉1根｜105 kcal / 1g)</span>
+                🍌 運動前補給 <span class="text-yellow-700 font-normal">(香蕉1根｜105 kcal / 1.3g)</span>
+              </button>
+              <button type="button" id="btn-jump-food-db" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 text-left">
+                🥬🍎 從食物庫挑選（含蔬果專區）
               </button>
             </div>
 
@@ -391,13 +394,13 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁二：台灣無牛食物庫 (80+種) ==================== -->
+    <!-- ==================== 分頁二：台灣無牛食物庫 (120+種) ==================== -->
     <section id="tab-calculator" class="tab-panel hidden fade-in space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-800">📚 台灣常見無牛食物資料庫 (80+ 種)</h2>
-            <p class="text-xs text-slate-500">點擊「＋加入」可直接記到今日指定餐別</p>
+            <h2 class="text-lg font-extrabold text-slate-800">📚 台灣常見無牛食物資料庫 (120+ 種｜含獨立蔬果專區)</h2>
+            <p class="text-xs text-slate-500">點擊「＋加入」可直接記到今日指定餐別，也可在首頁直接打字換算</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-500">加入餐別：</span>
@@ -411,7 +414,7 @@
         </div>
 
         <div class="relative">
-          <input type="text" id="db-search" placeholder="搜尋 80+ 種食物（如：乾意麵、雞胸、火鍋、豬里肌、沙茶醬...）" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="text" id="db-search" placeholder="搜尋 120+ 種食物（如：芭樂、花椰菜、地瓜葉、奇異果、乾意麵、雞胸、火鍋...）" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
         </div>
 
@@ -626,6 +629,54 @@
       { id: 'f82', cat: '飲料點心', name: '原味綜合堅果 (1小包 25g)', aliases: '堅果 杏仁 腰果 核桃', kcal: 150, protein: 5 },
       { id: 'f83', cat: '飲料點心', name: '全脂鮮奶 (250ml)', aliases: '牛奶 鮮奶 低脂奶 燕麥奶', kcal: 155, protein: 8 },
       { id: 'f84', cat: '飲料點心', name: '鹽酥雞 / 炸雞排 (1份)', aliases: '雞排 鹹酥雞 炸物 薯條', kcal: 580, protein: 28 },
+
+      // 🥬 蔬菜類 (22)
+      { id: 'v01', cat: '🥬 蔬菜類', name: '燙青菜 (不淋肉燥)', aliases: '水煮青菜 燙蔬菜 青菜', kcal: 45, protein: 2 },
+      { id: 'v02', cat: '🥬 蔬菜類', name: '燙青菜 (淋肉燥)', aliases: '肉燥青菜 燙青菜淋醬', kcal: 110, protein: 3 },
+      { id: 'v03', cat: '🥬 蔬菜類', name: '炒高麗菜 (1份)', aliases: '高麗菜 清炒高麗菜', kcal: 85, protein: 1.5 },
+      { id: 'v04', cat: '🥬 蔬菜類', name: '水煮花椰菜 (1碗)', aliases: '青花菜 綠花椰菜 花椰菜', kcal: 35, protein: 3 },
+      { id: 'v05', cat: '🥬 蔬菜類', name: '地瓜葉 (1份)', aliases: '燙地瓜葉 炒地瓜葉 番薯葉', kcal: 40, protein: 3 },
+      { id: 'v06', cat: '🥬 蔬菜類', name: '空心菜 (1份)', aliases: '燙空心菜 炒空心菜 蕹菜', kcal: 40, protein: 2.5 },
+      { id: 'v07', cat: '🥬 蔬菜類', name: '菠菜 (1份)', aliases: '燙菠菜 炒菠菜', kcal: 35, protein: 3 },
+      { id: 'v08', cat: '🥬 蔬菜類', name: '青江菜 (1份)', aliases: '湯匙菜 燙青江菜', kcal: 30, protein: 2 },
+      { id: 'v09', cat: '🥬 蔬菜類', name: '大陸妹 / A菜 (1份)', aliases: '大陸妹 A菜 福山萵苣 萵苣', kcal: 30, protein: 1.5 },
+      { id: 'v10', cat: '🥬 蔬菜類', name: '大番茄 (1顆)', aliases: '牛番茄 番茄 蕃茄', kcal: 30, protein: 1 },
+      { id: 'v11', cat: '🥬 蔬菜類', name: '小黃瓜 (1根)', aliases: '黃瓜 涼拌小黃瓜', kcal: 15, protein: 1 },
+      { id: 'v12', cat: '🥬 蔬菜類', name: '玉米筍 (1盒/6根)', aliases: '玉米筍 烤玉米筍', kcal: 35, protein: 2.5 },
+      { id: 'v13', cat: '🥬 蔬菜類', name: '杏鮑菇 (1份)', aliases: '烤杏鮑菇 炒杏鮑菇', kcal: 40, protein: 3 },
+      { id: 'v14', cat: '🥬 蔬菜類', name: '金針菇 (1把)', aliases: '金針菇 燙金針菇', kcal: 35, protein: 2.5 },
+      { id: 'v15', cat: '🥬 蔬菜類', name: '鮮香菇 (1份)', aliases: '香菇 烤香菇', kcal: 35, protein: 2.5 },
+      { id: 'v16', cat: '🥬 蔬菜類', name: '鴻喜菇 (1包)', aliases: '鴻喜菇 雪白菇 美白菇', kcal: 30, protein: 2.5 },
+      { id: 'v17', cat: '🥬 蔬菜類', name: '黑木耳 (1份)', aliases: '木耳 涼拌黑木耳', kcal: 25, protein: 1 },
+      { id: 'v18', cat: '🥬 蔬菜類', name: '海帶芽 / 海帶 (1份)', aliases: '海帶 海帶芽 海帶結 滷海帶', kcal: 25, protein: 1 },
+      { id: 'v19', cat: '🥬 蔬菜類', name: '豆芽菜 (1份)', aliases: '綠豆芽 黃豆芽 炒豆芽', kcal: 35, protein: 3 },
+      { id: 'v20', cat: '🥬 蔬菜類', name: '白蘿蔔 (1碗)', aliases: '菜頭 蘿蔔 煮白蘿蔔', kcal: 25, protein: 1 },
+      { id: 'v21', cat: '🥬 蔬菜類', name: '超商生菜沙拉 (搭和風醬)', aliases: '和風沙拉 生菜盒', kcal: 95, protein: 2.5 },
+      { id: 'v22', cat: '🥬 蔬菜類', name: '毛豆仁 (半碗)', aliases: '毛豆仁 涼拌毛豆', kcal: 110, protein: 10 },
+
+      // 🍎 水果類 (22)
+      { id: 'fr01', cat: '🍎 水果類', name: '芭樂 (半顆)', aliases: '半顆芭樂 珍珠芭樂', kcal: 60, protein: 1.5 },
+      { id: 'fr02', cat: '🍎 水果類', name: '芭樂 (1顆)', aliases: '芭樂 紅心芭樂', kcal: 120, protein: 3 },
+      { id: 'fr03', cat: '🍎 水果類', name: '蘋果 (1顆)', aliases: '蘋果 富士蘋果 青蘋果', kcal: 95, protein: 0.5 },
+      { id: 'fr04', cat: '🍎 水果類', name: '香蕉 (1根)', aliases: '香蕉 芭蕉', kcal: 105, protein: 1.3 },
+      { id: 'fr05', cat: '🍎 水果類', name: '奇異果 (1顆)', aliases: '奇異果 黃金奇異果 綠奇異果', kcal: 45, protein: 0.8 },
+      { id: 'fr06', cat: '🍎 水果類', name: '小番茄 (1碗/約15顆)', aliases: '小番茄 聖女番茄 玉女番茄', kcal: 55, protein: 1.5 },
+      { id: 'fr07', cat: '🍎 水果類', name: '木瓜 (1碗)', aliases: '木瓜 紅肉木瓜', kcal: 60, protein: 0.8 },
+      { id: 'fr08', cat: '🍎 水果類', name: '紅龍果 / 火龍果 (半顆)', aliases: '火龍果 紅龍果 白肉火龍果', kcal: 80, protein: 1.5 },
+      { id: 'fr09', cat: '🍎 水果類', name: '蓮霧 (2顆)', aliases: '蓮霧 黑珍珠蓮霧', kcal: 60, protein: 0.8 },
+      { id: 'fr10', cat: '🍎 水果類', name: '橘子 / 柳丁 (1顆)', aliases: '橘子 柳丁 椪柑 茂谷柑', kcal: 65, protein: 1 },
+      { id: 'fr11', cat: '🍎 水果類', name: '草莓 (10顆)', aliases: '草莓 大湖草莓', kcal: 50, protein: 1 },
+      { id: 'fr12', cat: '🍎 水果類', name: '藍莓 (1小盒/100g)', aliases: '藍莓 莓果', kcal: 57, protein: 0.7 },
+      { id: 'fr13', cat: '🍎 水果類', name: '葡萄 (15顆)', aliases: '葡萄 巨峰葡萄 無籽葡萄', kcal: 65, protein: 0.6 },
+      { id: 'fr14', cat: '🍎 水果類', name: '西瓜 (1碗)', aliases: '西瓜 紅西瓜 小玉西瓜', kcal: 50, protein: 1 },
+      { id: 'fr15', cat: '🍎 水果類', name: '鳳梨 (1碗)', aliases: '鳳梨 金鑽鳳梨', kcal: 75, protein: 0.8 },
+      { id: 'fr16', cat: '🍎 水果類', name: '水梨 (半顆)', aliases: '水梨 梨子 豐水梨', kcal: 60, protein: 0.5 },
+      { id: 'fr17', cat: '🍎 水果類', name: '芒果 (半顆)', aliases: '芒果 愛文芒果', kcal: 85, protein: 1 },
+      { id: 'fr18', cat: '🍎 水果類', name: '百香果 (2顆)', aliases: '百香果', kcal: 60, protein: 1.5 },
+      { id: 'fr19', cat: '🍎 水果類', name: '柚子 (3瓣)', aliases: '柚子 文旦 白柚', kcal: 60, protein: 1 },
+      { id: 'fr20', cat: '🍎 水果類', name: '酪梨 (半顆)', aliases: '酪梨 牛油果', kcal: 160, protein: 2 },
+      { id: 'fr21', cat: '🍎 水果類', name: '棗子 (2顆)', aliases: '棗子 蜜棗', kcal: 65, protein: 1.5 },
+      { id: 'fr22', cat: '🍎 水果類', name: '櫻桃 (10顆)', aliases: '櫻桃', kcal: 50, protein: 1 },
     ];
 
     const WEEKLY_PLANS = {
@@ -685,137 +736,29 @@
     };
 
     // =========================================================================
-    // 2. 狀態管理與 LocalStorage
-    // =========================================================================
-    let appState = {
-      selectedDate: getInitialDate(),
-      goals: { kcal: 1650, protein: 110 },
-      foodLogs: {},
-      workoutChecks: {},
-      customWorkouts: {},
-      hotpotMode: {},
-      weights: [{ date: START_DATE, weight: START_WEIGHT }],
-      customFoods: [],
-    };
-
-    let activeSmartSlot = 'dinner';
-    let dbCategory = '全部';
-    let confirmCallback = null;
-
-    function getInitialDate() {
-      const str = formatDate(new Date());
-      if (str < START_DATE) return START_DATE;
-      if (str > TARGET_DATE) return TARGET_DATE;
-      return str;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = {
-            ...appState,
-            ...parsed,
-            selectedDate: appState.selectedDate,
-            goals: { ...appState.goals, ...(parsed.goals || {}) },
-          };
-          if (!Array.isArray(appState.weights) || appState.weights.length === 0) {
-            appState.weights = [{ date: START_DATE, weight: START_WEIGHT }];
-          }
-        }
-      } catch (e) {
-        console.error('LocalStorage 讀取失敗', e);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        showToast('儲存失敗，請檢查瀏覽器空間', 'error');
-      }
-    }
-
-    // =========================================================================
-    // 3. 工具函式
-    // =========================================================================
-    function parseDate(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function formatDate(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function addDays(dateStr, delta) {
-      const d = parseDate(dateStr);
-      d.setDate(d.getDate() + delta);
-      const next = formatDate(d);
-      if (next < START_DATE) return START_DATE;
-      if (next > TARGET_DATE) return TARGET_DATE;
-      return next;
-    }
-
-    function daysBetween(d1, d2) {
-      return Math.ceil((parseDate(d2) - parseDate(d1)) / (1000 * 60 * 60 * 24));
-    }
-
-    function getAllFoods() {
-      return [...appState.customFoods, ...DEFAULT_FOOD_DB];
-    }
-
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
-      el.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto fade-in`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 250);
-      }, 2400);
-    }
-
-    function openConfirm(title, message, onOk) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onOk;
-      const m = document.getElementById('confirm-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeConfirm() {
-      const m = document.getElementById('confirm-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    // =========================================================================
-    // 4. 【核心】本地即時模糊換算引擎 + Gemini API 智慧估算
+    // 4. 【核心】本地即時模糊換算引擎 + Gemini API 智慧估算（含離線自動備援）
     // =========================================================================
     function parsePortionAndCooking(rawText) {
       let mult = 1;
       let extraKcal = 0;
       const tags = [];
 
-      // 份量辨識
+      // 份量辨識（支援克數、小數點如 1.5碗、中文數字與半份）
       const gramMatch = rawText.match(/(\d+(?:\.\d+)?)\s*(?:g|克|公克)/i);
+      const numUnitMatch = rawText.match(/(\d+(?:\.\d+)?)\s*(?:碗|份|顆|個|條|片|根|杯|把|盒|包|盤|瓣|隻)/);
       if (gramMatch) {
         mult = Math.max(0.1, parseFloat(gramMatch[1]) / 100);
         tags.push(`${gramMatch[1]}g`);
+      } else if (numUnitMatch) {
+        mult = Math.max(0.1, parseFloat(numUnitMatch[1]));
+        if (mult !== 1) tags.push(`${mult}份`);
       } else if (/半碗|半份|半顆|半個|半條|1\/2|0\.5/.test(rawText)) {
         mult = 0.5;
         tags.push('0.5份');
-      } else if (/兩顆|2顆|二顆|兩份|2份|兩個|2個|兩碗|2碗|兩片|2片|兩根|2根/.test(rawText)) {
+      } else if (/兩顆|二顆|兩份|兩個|兩碗|兩片|兩根|兩杯/.test(rawText)) {
         mult = 2;
         tags.push('2份');
-      } else if (/三顆|3顆|三份|3份|三個|3個/.test(rawText)) {
+      } else if (/三顆|三份|三個|三碗/.test(rawText)) {
         mult = 3;
         tags.push('3份');
       } else if (/大碗|大份|大顆|加大/.test(rawText)) {
@@ -826,7 +769,7 @@
         tags.push('小份 x0.85');
       }
 
-      // 烹調方式加成
+      // 烹調方式與甜度調整
       if (/炸|酥炸|卡啦|天婦羅/.test(rawText)) {
         extraKcal += 120;
         tags.push('油炸 +120kcal');
@@ -840,15 +783,59 @@
         extraKcal += 25;
         tags.push('滷製 +25kcal');
       }
+      if (/無糖/.test(rawText) && /茶|飲|咖啡|拿鐵|豆漿|鮮奶/.test(rawText)) {
+        tags.push('無糖');
+      }
 
       // 清理關鍵字以便模糊比對
       const cleanKw = rawText
         .replace(/(\d+(?:\.\d+)?)\s*(?:g|克|公克)/gi, '')
-        .replace(/半碗|半份|半顆|半個|半條|兩顆|2顆|二顆|兩份|2份|兩個|2個|兩碗|2碗|兩片|2片|兩根|2根|三顆|3顆|三份|3份|大碗|大份|小碗|小份|一顆|1顆|一個|1個|一份|1份|一碗|1碗|一杯|1杯/g, '')
+        .replace(/(\d+(?:\.\d+)?)\s*(?:碗|份|顆|個|條|片|根|杯|把|盒|包|盤|瓣|隻)/g, '')
+        .replace(/半碗|半份|半顆|半個|半條|兩顆|二顆|兩份|兩個|兩碗|兩片|兩根|兩杯|三顆|三份|三個|三碗|大碗|大份|大顆|加大|小碗|小份|小顆|一顆|一個|一份|一碗|一杯/g, '')
         .trim()
         .toLowerCase();
 
       return { mult, extraKcal, tags, cleanKw };
+    }
+
+    // 離線智慧解析引擎：拆解複合句子並加總熱量與蛋白質
+    function runOfflineSmartParse(query) {
+      const allFoods = getAllFoods();
+      const segments = query.split(/[+＋、,，\s]+|和|跟/).map(s => s.trim()).filter(Boolean);
+      let totalKcal = 0;
+      let totalPro = 0;
+      const matchedDesc = [];
+
+      segments.forEach(seg => {
+        const parsed = parsePortionAndCooking(seg);
+        const match = findBestFoodMatches(parsed.cleanKw || seg, allFoods, 1)[0];
+        if (match) {
+          let k = Math.round(match.kcal * parsed.mult + parsed.extraKcal);
+          if (/無糖/.test(seg) && /珍奶|微糖/.test(match.name)) {
+            k = Math.max(5, k - 85);
+          }
+          const p = Math.round(match.protein * parsed.mult * 10) / 10;
+          totalKcal += k;
+          totalPro += p;
+          matchedDesc.push(`${match.name}(${k}kcal/${p}g)`);
+        }
+      });
+
+      totalPro = Math.round(totalPro * 10) / 10;
+      if (matchedDesc.length > 0) {
+        return {
+          foodName: query,
+          calories: totalKcal,
+          protein: totalPro,
+          note: `目前使用離線資料庫估算，你也可以直接微調數字。辨識項目：${matchedDesc.join(' ＋ ')}`,
+        };
+      }
+      return {
+        foodName: query,
+        calories: 0,
+        protein: 0,
+        note: '目前使用離線資料庫估算，找不到完全相符的品項，請直接手動微調熱量與蛋白質數字。',
+      };
     }
 
     function runLocalFuzzyEstimate(inputText) {
@@ -863,7 +850,7 @@
       }
 
       const allFoods = getAllFoods();
-      const segments = trimmed.split(/[+＋、,，]|和|跟/).map(s => s.trim()).filter(Boolean);
+      const segments = trimmed.split(/[+＋、,，\s]+|和|跟/).map(s => s.trim()).filter(Boolean);
 
       // 若包含多樣食物（例如「乾意麵小碗＋燙青菜」），嘗試組合加總
       let combinedItems = [];
@@ -1001,7 +988,7 @@
     // 呼叫 Gemini API 進行精準熱量與蛋白質估算（含指數退避重試）
     async function callGeminiEstimate(foodQuery) {
       const apiKey = ""; // 執行環境會自動注入
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
       const payload = {
         contents: [{
@@ -1024,7 +1011,7 @@
         }
       };
 
-      const delays = [1000, 2000, 4000];
+      const delays = [800, 1600];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
           const response = await fetch(apiUrl, {
@@ -1279,7 +1266,7 @@
     }
 
     function renderFoodDBTab() {
-      const cats = ['全部', '超商', '外食麵飯', '早餐店', '自煮原型', '火鍋專區', '飲料點心', '我的自訂'];
+      const cats = ['全部', '🥬 蔬菜類', '🍎 水果類', '超商', '外食麵飯', '早餐店', '自煮原型', '火鍋專區', '飲料點心', '我的自訂'];
       const catBox = document.getElementById('db-categories');
       catBox.innerHTML = cats.map(c => `
         <button type="button" data-dcat="${c}" class="dcat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${dbCategory === c ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
@@ -1447,8 +1434,16 @@
         showToast('已一鍵打卡：09:00 固定早餐 (500 kcal / 32g)');
       });
       document.getElementById('quick-lunch').addEventListener('click', () => {
-        addFoodEntry(appState.selectedDate, 'lunch', '13:00 輕午餐 (雞胸肉 1 份)', 150, 26);
-        showToast('已一鍵打卡：13:00 輕午餐 (150 kcal / 26g)');
+        addFoodEntry(appState.selectedDate, 'lunch', '13:00 輕午餐 (舒肥雞胸肉 1 份)', 145, 26);
+        showToast('已一鍵打卡：13:00 輕午餐 (145 kcal / 26g)');
+      });
+      document.getElementById('quick-snack').addEventListener('click', () => {
+        addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1.3);
+        showToast('已一鍵打卡：運動前補給 (105 kcal / 1.3g)');
+      });
+      document.getElementById('btn-jump-food-db').addEventListener('click', () => {
+        const dbTabBtn = document.querySelector('.tab-btn[data-tab="calculator"]');
+        if (dbTabBtn) dbTabBtn.click();
       });
       document.getElementById('quick-snack').addEventListener('click', () => {
         addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1);
@@ -1479,9 +1474,7 @@
         document.getElementById('local-suggest-box').classList.add('hidden');
         document.getElementById('estimate-confirm-panel').classList.add('hidden');
         smartInput.focus();
-      });
-
-      // ✨ AI 估算按鈕
+      // ✨ AI 估算按鈕（自動支援離線智慧解析備援）
       const aiBtn = document.getElementById('btn-ai-estimate');
       aiBtn.addEventListener('click', async () => {
         const query = smartInput.value.trim();
@@ -1492,7 +1485,7 @@
         }
         aiBtn.disabled = true;
         document.getElementById('ai-btn-icon').innerHTML = '<span class="spinner"></span>';
-        document.getElementById('ai-btn-text').textContent = 'AI 換算中...';
+        document.getElementById('ai-btn-text').textContent = '換算中...';
 
         try {
           const res = await callGeminiEstimate(query);
@@ -1505,14 +1498,16 @@
           });
           showToast('AI 估算完成，可微調後加入！');
         } catch (err) {
-          showToast('AI 暫時無法連線，已切換為手動/本地估算', 'error');
+          // 離線自動備援：改用內建離線智慧解析引擎拆解加總
+          const fallbackRes = runOfflineSmartParse(query);
           openEstimateConfirmPanel({
-            source: '手動 / 本地降級',
-            name: query,
-            kcal: 0,
-            protein: 0,
-            note: 'AI 呼叫失敗，請直接參考上方本地估算或手動輸入熱量與蛋白質。',
+            source: '⚡ 離線智慧估算',
+            name: fallbackRes.foodName,
+            kcal: fallbackRes.calories,
+            protein: fallbackRes.protein,
+            note: fallbackRes.note,
           });
+          showToast('已自動切換為離線資料庫估算！', 'info');
         } finally {
           aiBtn.disabled = false;
           document.getElementById('ai-btn-icon').textContent = '✨';
