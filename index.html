@@ -296,10 +296,28 @@
                 <input type="text" id="smart-food-input" placeholder="例如：2顆茶葉蛋、乾意麵小碗＋燙青菜、昆布海鮮鍋..." class="w-full pl-4 pr-9 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 focus:bg-white transition" />
                 <button type="button" id="btn-clear-smart-input" class="hidden absolute right-2.5 top-3 text-slate-400 hover:text-slate-600 text-sm font-bold px-1">✕</button>
               </div>
+              <button type="button" id="btn-pick-veg" class="px-3.5 py-3 rounded-xl bg-lime-50 hover:bg-lime-100 border border-lime-300 text-lime-900 text-xs sm:text-sm font-bold transition active:scale-95 shrink-0">
+                🥬 選蔬菜
+              </button>
+              <button type="button" id="btn-pick-fruit" class="px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 text-xs sm:text-sm font-bold transition active:scale-95 shrink-0">
+                🍎 選水果
+              </button>
               <button type="button" id="btn-ai-estimate" class="px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60">
                 <span id="ai-btn-icon">✨</span>
                 <span id="ai-btn-text">AI 估算熱量與蛋白質</span>
               </button>
+            </div>
+
+            <!-- 蔬果快速挑選面板 -->
+            <div id="produce-picker-panel" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 fade-in">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="produce-picker-title" class="text-xs font-extrabold text-slate-800">🥬 快速選擇蔬菜</span>
+                  <span class="text-[11px] text-slate-500">點選帶入微調，或直接加入當餐</span>
+                </div>
+                <button type="button" id="btn-close-produce-picker" class="text-xs font-bold text-slate-400 hover:text-slate-600">收起</button>
+              </div>
+              <div id="produce-picker-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- 即時本地模糊估算候選區 -->
@@ -678,6 +696,185 @@
       { id: 'fr21', cat: '🍎 水果類', name: '棗子 (2顆)', aliases: '棗子 蜜棗', kcal: 65, protein: 1.5 },
       { id: 'fr22', cat: '🍎 水果類', name: '櫻桃 (10顆)', aliases: '櫻桃', kcal: 50, protein: 1 },
     ];
+
+    // =========================================================================
+    // 2. 狀態管理與共用輔助函式（補齊原稿缺少的初始化與工具）
+    // =========================================================================
+    let activeSmartSlot = 'dinner';
+    let dbCategory = '全部';
+    let confirmCallback = null;
+    let activeProduceCategory = '🥬 蔬菜類';
+
+    let appState = {
+      selectedDate: '2026-12-22',
+      goals: { kcal: 1650, protein: 110 },
+      foodLogs: {},
+      workoutChecks: {},
+      customWorkouts: {},
+      hotpotMode: {},
+      customFoods: [],
+      weights: [{ date: START_DATE, weight: START_WEIGHT }],
+    };
+
+    function parseDate(dateStr) {
+      const [y, m, d] = (dateStr || START_DATE).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function formatDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateStr, delta) {
+      const dt = parseDate(dateStr);
+      dt.setDate(dt.getDate() + delta);
+      const res = formatDate(dt);
+      if (res < START_DATE) return START_DATE;
+      if (res > TARGET_DATE) return TARGET_DATE;
+      return res;
+    }
+
+    function daysBetween(startStr, endStr) {
+      const a = parseDate(startStr).getTime();
+      const b = parseDate(endStr).getTime();
+      return Math.round((b - a) / 86400000);
+    }
+
+    function getInitialDate() {
+      const now = new Date();
+      const localToday = formatDate(now);
+      if (localToday < START_DATE) return START_DATE;
+      if (localToday > TARGET_DATE) return TARGET_DATE;
+      return localToday;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            goals: { ...appState.goals, ...(parsed.goals || {}) },
+            foodLogs: parsed.foodLogs || {},
+            workoutChecks: parsed.workoutChecks || {},
+            customWorkouts: parsed.customWorkouts || {},
+            hotpotMode: parsed.hotpotMode || {},
+            customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [],
+            weights: Array.isArray(parsed.weights) && parsed.weights.length > 0
+              ? parsed.weights
+              : [{ date: START_DATE, weight: START_WEIGHT }],
+          };
+        }
+      } catch (err) {
+        console.warn('讀取 LocalStorage 失敗，使用預設狀態：', err);
+      }
+      if (!appState.selectedDate) {
+        appState.selectedDate = getInitialDate();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('儲存失敗，請檢查瀏覽器空間', 'error');
+      }
+    }
+
+    function getAllFoods() {
+      return [...appState.customFoods, ...DEFAULT_FOOD_DB];
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colorClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold fade-in ${colorClass}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function openConfirm(title, message, onOk) {
+      confirmCallback = onOk;
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      confirmCallback = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 3. 蔬果快速挑選器渲染
+    // =========================================================================
+    function renderProducePicker(category) {
+      activeProduceCategory = category;
+      const panel = document.getElementById('produce-picker-panel');
+      const title = document.getElementById('produce-picker-title');
+      const list = document.getElementById('produce-picker-list');
+
+      title.textContent = category === '🥬 蔬菜類' ? '🥬 快速選擇蔬菜 (22種)' : '🍎 快速選擇水果 (22種)';
+      const items = DEFAULT_FOOD_DB.filter(f => f.cat === category);
+
+      list.innerHTML = items.map(f => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 truncate">${f.name}</div>
+            <div class="text-[11px] text-slate-500"><strong>${f.kcal} kcal</strong> • 蛋白 <strong class="text-teal-600">${f.protein}g</strong></div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-pick-id="${f.id}" class="pick-produce-fill px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">帶入</button>
+            <button type="button" data-pick-id="${f.id}" class="pick-produce-add px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">＋加入</button>
+          </div>
+        </div>
+      `).join('');
+
+      panel.classList.remove('hidden');
+
+      list.querySelectorAll('.pick-produce-fill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = items.find(x => x.id === btn.dataset.pickId);
+          if (!f) return;
+          openEstimateConfirmPanel({
+            source: category,
+            name: f.name,
+            kcal: f.kcal,
+            protein: f.protein,
+            note: '已從蔬果清單帶入，可微調份量後加入。',
+          });
+        });
+      });
+
+      list.querySelectorAll('.pick-produce-add').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = items.find(x => x.id === btn.dataset.pickId);
+          if (!f) return;
+          addFoodEntry(appState.selectedDate, activeSmartSlot, f.name, f.kcal, f.protein);
+          showToast(`已加入${category === '🥬 蔬菜類' ? '蔬菜' : '水果'}：${f.name} (${f.kcal} kcal)`);
+        });
+      });
+    }
 
     const WEEKLY_PLANS = {
       1: {
@@ -1440,25 +1637,24 @@
       document.getElementById('quick-snack').addEventListener('click', () => {
         addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1.3);
         showToast('已一鍵打卡：運動前補給 (105 kcal / 1.3g)');
+      document.getElementById('btn-pick-veg').addEventListener('click', () => {
+        const panel = document.getElementById('produce-picker-panel');
+        if (!panel.classList.contains('hidden') && activeProduceCategory === '🥬 蔬菜類') {
+          panel.classList.add('hidden');
+        } else {
+          renderProducePicker('🥬 蔬菜類');
+        }
       });
-      document.getElementById('btn-jump-food-db').addEventListener('click', () => {
-        const dbTabBtn = document.querySelector('.tab-btn[data-tab="calculator"]');
-        if (dbTabBtn) dbTabBtn.click();
+      document.getElementById('btn-pick-fruit').addEventListener('click', () => {
+        const panel = document.getElementById('produce-picker-panel');
+        if (!panel.classList.contains('hidden') && activeProduceCategory === '🍎 水果類') {
+          panel.classList.add('hidden');
+        } else {
+          renderProducePicker('🍎 水果類');
+        }
       });
-      document.getElementById('quick-snack').addEventListener('click', () => {
-        addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1);
-        showToast('已一鍵打卡：運動前補給 (105 kcal / 1g)');
-      });
-
-      // 智慧輸入框餐別選擇
-      document.querySelectorAll('.smart-slot-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeSmartSlot = btn.dataset.slot;
-          document.querySelectorAll('.smart-slot-btn').forEach(b => {
-            const active = b.dataset.slot === activeSmartSlot;
-            b.className = `smart-slot-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
-          });
-        });
+      document.getElementById('btn-close-produce-picker').addEventListener('click', () => {
+        document.getElementById('produce-picker-panel').classList.add('hidden');
       });
 
       // 智慧輸入框打字監聽
@@ -1474,6 +1670,7 @@
         document.getElementById('local-suggest-box').classList.add('hidden');
         document.getElementById('estimate-confirm-panel').classList.add('hidden');
         smartInput.focus();
+      });
       // ✨ AI 估算按鈕（自動支援離線智慧解析備援）
       const aiBtn = document.getElementById('btn-ai-estimate');
       aiBtn.addEventListener('click', async () => {
