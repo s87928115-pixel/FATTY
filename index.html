@@ -386,12 +386,55 @@
 
             <div id="daily-workout-list" class="space-y-2.5 mb-4"></div>
 
-            <!-- 新增自訂運動項目 -->
-            <form id="custom-workout-form" class="flex gap-2 pt-3 border-t border-slate-100">
-              <input type="text" id="cw-name" required placeholder="新增運動 (如: 慢跑20分)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <input type="number" id="cw-kcal" required min="0" max="2000" placeholder="kcal" class="w-16 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="submit" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition">＋</button>
-            </form>
+            <!-- 運動消耗自動換算與新增 -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-700">⚡ 運動消耗換算與新增</span>
+                <button type="button" id="btn-toggle-workout-ref" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition">
+                  📋 常見運動消耗表 (18種)
+                </button>
+              </div>
+
+              <!-- 選擇運動類型與時間 -->
+              <div class="grid grid-cols-12 gap-2">
+                <select id="cw-preset" class="col-span-7 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                <div class="col-span-5 flex items-center gap-1">
+                  <input type="number" id="cw-mins" min="1" max="300" value="30" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <span class="text-xs font-bold text-slate-500 shrink-0">分鐘</span>
+                </div>
+              </div>
+
+              <!-- 快捷分鐘數按鈕 -->
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-mins="15" class="cw-min-chip px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition">15分</button>
+                  <button type="button" data-mins="20" class="cw-min-chip px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition">20分</button>
+                  <button type="button" data-mins="30" class="cw-min-chip px-2 py-1 rounded-lg bg-emerald-100 text-[11px] font-bold text-emerald-800 transition">30分</button>
+                  <button type="button" data-mins="45" class="cw-min-chip px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition">45分</button>
+                  <button type="button" data-mins="60" class="cw-min-chip px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition">60分</button>
+                </div>
+                <span id="cw-weight-hint" class="text-[10px] font-semibold text-slate-400">依 70.0kg 估算</span>
+              </div>
+
+              <!-- 新增自訂運動表單（自動帶入或手動微調） -->
+              <form id="custom-workout-form" class="flex gap-2">
+                <input type="text" id="cw-name" required placeholder="運動名稱 (如: 飯後快走 30分)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <div class="relative w-20 shrink-0">
+                  <input type="number" id="cw-kcal" required min="0" max="2000" placeholder="kcal" class="w-full pl-2.5 pr-7 py-2 rounded-xl border border-slate-300 text-xs font-black text-amber-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <span class="absolute right-2 top-2 text-[10px] font-bold text-slate-400">卡</span>
+                </div>
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">＋加入</button>
+              </form>
+
+              <!-- 18 種常見運動消耗參考表（可收合） -->
+              <div id="workout-ref-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 fade-in">
+                <div class="flex items-center justify-between">
+                  <span id="workout-ref-title" class="text-[11px] font-extrabold text-slate-700">常見運動消耗參考（依最新體重換算）</span>
+                  <button type="button" id="btn-close-workout-ref" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">收起</button>
+                </div>
+                <div id="workout-ref-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
           </div>
 
           <!-- 火鍋日補償加碼卡 -->
@@ -548,6 +591,28 @@
       { id: 'hp_strength', name: '重訓（壺鈴/深蹲）各多加 1 組', detail: '提高肌力消耗與碳水利用', kcal: 70 },
       { id: 'hp_rope', name: '多跳繩 5 分鐘', detail: '輕鬆節奏燃脂加碼', kcal: 65 },
       { id: 'hp_water', name: '多喝水達 2,500 ml 排鈉', detail: '減少火鍋高鈉造成的隔日水腫', kcal: 0 },
+    ];
+
+    // 18 種常見運動消耗資料庫（以 METs 代謝當量依體重動態換算：MET × 體重kg × 小時）
+    const WORKOUT_MET_DB = [
+      { id: 'ex_walk', name: '輕鬆散步', met: 3.3, desc: '日常步行、逛街' },
+      { id: 'ex_brisk', name: '飯後快走', met: 4.3, desc: '微喘、步伐輕快' },
+      { id: 'ex_jog', name: '慢跑 / 超慢跑', met: 7.0, desc: '可講話的輕鬆跑速' },
+      { id: 'ex_rope', name: '跳繩（中速/間歇）', met: 9.5, desc: '高效率心肺燃脂' },
+      { id: 'ex_bike', name: '戶外騎腳踏車', met: 6.8, desc: '中速微喘穩定踩踏' },
+      { id: 'ex_dumbbell', name: '居家啞鈴重訓', met: 5.0, desc: '含組間休息的肌力訓練' },
+      { id: 'ex_kettlebell', name: '壺鈴擺盪 / 循環', met: 7.5, desc: '全身爆發與燃脂' },
+      { id: 'ex_hiit', name: 'HIIT 高強度間歇', met: 8.5, desc: '徒手燃脂循環' },
+      { id: 'ex_core', name: '核心訓練（棒式/捲腹）', met: 4.0, desc: '腹部與核心雕塑' },
+      { id: 'ex_yoga', name: '瑜珈 / 靜態伸展', met: 2.8, desc: '放鬆肌肉、幫助修復' },
+      { id: 'ex_pilates', name: '皮拉提斯', met: 3.5, desc: '核心控制與體態調整' },
+      { id: 'ex_dance', name: '有氧舞蹈 / 居家跟練', met: 6.5, desc: '帕梅拉、有氧操' },
+      { id: 'ex_swim', name: '游泳（蛙式/自由式）', met: 7.0, desc: '低衝擊全身有氧' },
+      { id: 'ex_badminton', name: '羽球 / 桌球', met: 5.5, desc: '一般休閒對打' },
+      { id: 'ex_hike', name: '爬山 / 健行', met: 6.0, desc: '郊山步道健行' },
+      { id: 'ex_stairs', name: '爬樓梯', met: 8.0, desc: '下肢與心肺強化' },
+      { id: 'ex_spin', name: '室內飛輪 / 腳踏車機', met: 7.0, desc: '中等阻力踩踏' },
+      { id: 'ex_chore', name: '居家打掃 / 做家事', met: 3.0, desc: '拖地、整理房間' },
     ];
 
     // 84 種台灣常見無牛食物資料庫 (超商 / 外食便當麵飯 / 早餐店 / 自煮原型 / 火鍋專區 / 飲料點心)
@@ -788,6 +853,96 @@
 
     function getAllFoods() {
       return [...appState.customFoods, ...DEFAULT_FOOD_DB];
+    }
+
+    // 取得最新體重與運動大卡計算公式
+    function getLatestWeight() {
+      const sortedW = [...appState.weights].sort((a, b) => a.date.localeCompare(b.date));
+      return sortedW[sortedW.length - 1]?.weight ?? START_WEIGHT;
+    }
+
+    function calcWorkoutKcal(met, mins) {
+      const w = getLatestWeight();
+      const m = Math.max(0, Number(mins) || 0);
+      return Math.round(met * w * (m / 60));
+    }
+
+    // 初始化與更新運動消耗換算器 UI
+    function initWorkoutPresetSelect() {
+      const sel = document.getElementById('cw-preset');
+      if (!sel) return;
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="custom">✏️ 自訂輸入運動...</option>` + WORKOUT_MET_DB.map(ex => {
+        const k30 = calcWorkoutKcal(ex.met, 30);
+        return `<option value="${ex.id}">${ex.name} (30分≈${k30}卡)</option>`;
+      }).join('');
+      if (currentVal) sel.value = currentVal;
+    }
+
+    function syncWorkoutCalcFromPreset() {
+      const sel = document.getElementById('cw-preset');
+      const minsInput = document.getElementById('cw-mins');
+      const nameInput = document.getElementById('cw-name');
+      const kcalInput = document.getElementById('cw-kcal');
+      if (!sel || !minsInput) return;
+
+      const weight = getLatestWeight();
+      const mins = Math.max(1, Number(minsInput.value) || 30);
+      const hint = document.getElementById('cw-weight-hint');
+      if (hint) hint.textContent = `依 ${weight.toFixed(1)}kg 估算`;
+
+      const ex = WORKOUT_MET_DB.find(x => x.id === sel.value);
+      if (ex) {
+        nameInput.value = `${ex.name} ${mins} 分鐘`;
+        kcalInput.value = calcWorkoutKcal(ex.met, mins);
+      }
+      renderWorkoutRefList();
+    }
+
+    function renderWorkoutRefList() {
+      const list = document.getElementById('workout-ref-list');
+      const title = document.getElementById('workout-ref-title');
+      if (!list) return;
+      const weight = getLatestWeight();
+      const mins = Math.max(1, Number(document.getElementById('cw-mins')?.value) || 30);
+      if (title) title.textContent = `常見運動消耗參考（依 ${weight.toFixed(1)}kg｜點「＋」加入 ${mins} 分鐘）`;
+
+      list.innerHTML = WORKOUT_MET_DB.map(ex => {
+        const kSelected = calcWorkoutKcal(ex.met, mins);
+        const k15 = calcWorkoutKcal(ex.met, 15);
+        const k30 = calcWorkoutKcal(ex.met, 30);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 truncate">${ex.name} <span class="text-[10px] font-normal text-slate-400">(${ex.desc})</span></div>
+              <div class="text-[11px] text-slate-500">15分≈<strong>${k15}</strong>卡 • 30分≈<strong class="text-amber-700">${k30}</strong>卡</div>
+            </div>
+            <button type="button" data-add-ex="${ex.id}" class="quick-add-ex-btn shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition active:scale-95">
+              ＋${kSelected}卡
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.quick-add-ex-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ex = WORKOUT_MET_DB.find(x => x.id === btn.dataset.addEx);
+          if (!ex) return;
+          const curMins = Math.max(1, Number(document.getElementById('cw-mins')?.value) || 30);
+          const kcal = calcWorkoutKcal(ex.met, curMins);
+          const dateStr = appState.selectedDate;
+          if (!appState.customWorkouts[dateStr]) appState.customWorkouts[dateStr] = [];
+          appState.customWorkouts[dateStr].push({
+            id: 'cw_' + Date.now(),
+            name: `${ex.name} ${curMins} 分鐘`,
+            detail: `依 ${getLatestWeight().toFixed(1)}kg 估算 (${ex.desc})`,
+            kcal,
+          });
+          saveState();
+          renderDailyTab();
+          showToast(`已新增運動：${ex.name} ${curMins}分 (約 ${kcal} kcal)`);
+        });
+      });
     }
 
     function showToast(message, type = 'success') {
@@ -1793,17 +1948,56 @@
       });
 
       // 自訂運動 & 火鍋模式
+      const cwPreset = document.getElementById('cw-preset');
+      const cwMins = document.getElementById('cw-mins');
+      cwPreset.addEventListener('change', () => {
+        if (cwPreset.value === 'custom') {
+          document.getElementById('cw-name').value = '';
+          document.getElementById('cw-kcal').value = '';
+          document.getElementById('cw-name').focus();
+        } else {
+          syncWorkoutCalcFromPreset();
+        }
+      });
+      cwMins.addEventListener('input', () => {
+        syncWorkoutCalcFromPreset();
+      });
+      document.querySelectorAll('.cw-min-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          cwMins.value = chip.dataset.mins;
+          document.querySelectorAll('.cw-min-chip').forEach(c => {
+            const active = c === chip;
+            c.className = `cw-min-chip px-2 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`;
+          });
+          syncWorkoutCalcFromPreset();
+        });
+      });
+      document.getElementById('btn-toggle-workout-ref').addEventListener('click', () => {
+        const panel = document.getElementById('workout-ref-panel');
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) renderWorkoutRefList();
+      });
+      document.getElementById('btn-close-workout-ref').addEventListener('click', () => {
+        document.getElementById('workout-ref-panel').classList.add('hidden');
+      });
+
       document.getElementById('custom-workout-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('cw-name').value.trim();
         const kcal = Number(document.getElementById('cw-kcal').value) || 0;
         const dateStr = appState.selectedDate;
+        const selectedEx = WORKOUT_MET_DB.find(x => x.id === cwPreset.value);
+        const detail = selectedEx
+          ? `依 ${getLatestWeight().toFixed(1)}kg 估算 (${selectedEx.desc})`
+          : '自訂運動項目';
         if (!appState.customWorkouts[dateStr]) appState.customWorkouts[dateStr] = [];
-        appState.customWorkouts[dateStr].push({ id: 'cw_' + Date.now(), name, detail: '自訂運動項目', kcal });
+        appState.customWorkouts[dateStr].push({ id: 'cw_' + Date.now(), name, detail, kcal });
         saveState();
-        e.target.reset();
+        document.getElementById('cw-name').value = '';
+        document.getElementById('cw-kcal').value = '';
+        cwPreset.value = 'custom';
         renderDailyTab();
-        showToast(`已新增運動：${name}`);
+        showToast(`已新增運動：${name} (${kcal} kcal)`);
       });
 
       document.getElementById('toggle-hotpot-mode').addEventListener('change', (e) => {
@@ -1884,6 +2078,8 @@
 
     function renderAll() {
       renderHeader();
+      initWorkoutPresetSelect();
+      syncWorkoutCalcFromPreset();
       renderDailyTab();
       renderFoodDBTab();
       renderOverviewTab();
