@@ -80,15 +80,21 @@
   <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 fade-in">
       <h3 class="text-lg font-bold text-slate-800 mb-1">調整每日營養目標</h3>
-      <p class="text-xs text-slate-500 mb-4">170cm 減脂建議區間：1,600–1,750 kcal、蛋白質 105–120g</p>
+      <p class="text-xs text-slate-500 mb-4">170cm 減脂建議區間：1,550–1,650 kcal、蛋白 95–110g、碳水 140–170g</p>
       <form id="goal-form" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">每日熱量目標 (kcal)</label>
           <input type="number" id="input-goal-kcal" min="1000" max="4000" step="10" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">每日蛋白質目標 (g)</label>
-          <input type="number" id="input-goal-protein" min="40" max="250" step="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">每日蛋白質目標 (g)</label>
+            <input type="number" id="input-goal-protein" min="40" max="250" step="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">每日碳水目標 (g)</label>
+            <input type="number" id="input-goal-carbs" min="50" max="400" step="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="goal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
@@ -117,14 +123,18 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">食物名稱</label>
           <input type="text" id="ef-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">熱量 (kcal)</label>
-            <input type="number" id="ef-kcal" min="0" max="5000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" id="ef-kcal" min="0" max="5000" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">蛋白質 (g)</label>
-            <input type="number" id="ef-protein" min="0" max="300" step="0.5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">蛋白 (g)</label>
+            <input type="number" id="ef-protein" min="0" max="300" step="0.5" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">碳水 (g)</label>
+            <input type="number" id="ef-carbs" min="0" max="500" step="0.5" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -213,19 +223,19 @@
             <span id="daily-cal-status" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">控制良好</span>
           </div>
           <button id="btn-edit-goal" class="text-xs font-bold text-slate-500 hover:text-emerald-600 bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-xl transition">
-            ⚙️ 目標：<span id="label-goal-kcal">1,650</span> kcal / <span id="label-goal-protein">110</span>g
+            ⚙️ 目標：<span id="label-goal-kcal">1,650</span> kcal / 蛋 <span id="label-goal-protein">110</span>g / 碳 <span id="label-goal-carbs">160</span>g
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <!-- 熱量進度 -->
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-            <div class="flex justify-between items-baseline mb-1.5">
+            <div class="flex justify-between items-baseline mb-1.5 gap-1">
               <span class="text-xs font-bold text-slate-500">熱量攝取</span>
-              <span id="dinner-budget-tag" class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">晚餐剩餘額度：1,650 kcal</span>
+              <span id="dinner-budget-tag" class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md truncate">剩餘：1,650 kcal</span>
             </div>
             <div class="flex items-baseline justify-between mb-2">
-              <div class="text-2xl font-black text-slate-800"><span id="stat-eaten-kcal">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="stat-goal-kcal-inline">1,650</span> kcal</span></div>
+              <div class="text-2xl font-black text-slate-800"><span id="stat-eaten-kcal">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="stat-goal-kcal-inline">1,650</span></span></div>
               <div id="stat-remain-kcal" class="text-xs font-bold text-emerald-600">剩 1,650 kcal</div>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
@@ -235,9 +245,9 @@
 
           <!-- 蛋白質與運動消耗進度 -->
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-            <div class="flex justify-between items-baseline mb-1.5">
+            <div class="flex justify-between items-baseline mb-1.5 gap-1">
               <span class="text-xs font-bold text-slate-500">蛋白質攝取</span>
-              <span class="text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">今日運動消耗：+<span id="stat-burn-kcal">0</span> kcal</span>
+              <span class="text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md truncate">運動消耗 +<span id="stat-burn-kcal">0</span></span>
             </div>
             <div class="flex items-baseline justify-between mb-2">
               <div class="text-2xl font-black text-teal-600"><span id="stat-protein-g">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="stat-goal-protein-inline">110</span> g</span></div>
@@ -245,6 +255,21 @@
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
               <div id="daily-protein-bar" class="bg-teal-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 碳水攝取進度 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+            <div class="flex justify-between items-baseline mb-1.5 gap-1">
+              <span class="text-xs font-bold text-slate-500">碳水攝取</span>
+              <span id="stat-remain-carbs" class="text-[11px] font-bold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md truncate">剩 160 g</span>
+            </div>
+            <div class="flex items-baseline justify-between mb-2">
+              <div class="text-2xl font-black text-sky-600"><span id="stat-carbs-g">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="stat-goal-carbs-inline">160</span> g</span></div>
+              <div id="stat-carbs-pct" class="text-xs font-bold text-sky-600">0%</div>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="daily-carbs-bar" class="bg-sky-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
         </div>
@@ -259,7 +284,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <span>✨ 智慧食物輸入（自動算熱量與蛋白）</span>
+                  <span>✨ 智慧食物輸入（自動算熱量、蛋白與碳水）</span>
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">直接打字即可即時模糊換算，或點 AI 精準估算複雜餐點</p>
               </div>
@@ -268,13 +293,13 @@
             <!-- 專屬日常一鍵打卡 -->
             <div class="flex flex-wrap gap-2">
               <button type="button" id="quick-breakfast" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition active:scale-95 text-left">
-                ☀️ 09:00 固定早餐 <span class="text-amber-700 font-normal">(2蛋+地瓜+無糖豆漿｜500 kcal / 32g)</span>
+                ☀️ 09:00 固定早餐 <span class="text-amber-700 font-normal">(2蛋+地瓜+無糖豆漿｜500卡 / 蛋32g / 碳48g)</span>
               </button>
               <button type="button" id="quick-lunch" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition active:scale-95 text-left">
-                🍗 13:00 輕午餐 <span class="text-emerald-700 font-normal">(舒肥雞胸肉｜145 kcal / 26g)</span>
+                🍗 13:00 輕午餐 <span class="text-emerald-700 font-normal">(舒肥雞胸肉｜145卡 / 蛋26g / 碳2g)</span>
               </button>
               <button type="button" id="quick-snack" class="px-3 py-2 rounded-xl bg-yellow-50 hover:bg-yellow-100 border border-yellow-200 text-yellow-900 text-xs font-bold transition active:scale-95 text-left">
-                🍌 運動前補給 <span class="text-yellow-700 font-normal">(香蕉1根｜105 kcal / 1.3g)</span>
+                🍌 運動前補給 <span class="text-yellow-700 font-normal">(香蕉1根｜105卡 / 蛋1.3g / 碳27g)</span>
               </button>
               <button type="button" id="btn-jump-food-db" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 text-left">
                 🥬🍎 從食物庫挑選（含蔬果專區）
@@ -304,7 +329,7 @@
               </button>
               <button type="button" id="btn-ai-estimate" class="px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60">
                 <span id="ai-btn-icon">✨</span>
-                <span id="ai-btn-text">AI 估算熱量與蛋白質</span>
+                <span id="ai-btn-text">AI 估算熱量/蛋白/碳水</span>
               </button>
             </div>
 
@@ -336,18 +361,22 @@
                 <button type="button" id="btn-close-est-panel" class="text-xs font-bold text-slate-400 hover:text-slate-600">收起</button>
               </div>
               <p id="est-note-text" class="text-xs text-emerald-800 bg-white/80 rounded-xl px-3 py-2 border border-emerald-100 hidden"></p>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                <div class="sm:col-span-2">
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                <div class="col-span-3 sm:col-span-3">
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">食物名稱</label>
                   <input type="text" id="est-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">熱量 (kcal)</label>
-                  <input type="number" id="est-kcal" min="0" max="5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <input type="number" id="est-kcal" min="0" max="5000" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">蛋白質 (g)</label>
-                  <input type="number" id="est-protein" min="0" max="300" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-teal-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">蛋白 (g)</label>
+                  <input type="number" id="est-protein" min="0" max="300" step="0.5" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-teal-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">碳水 (g)</label>
+                  <input type="number" id="est-carbs" min="0" max="500" step="0.5" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-sky-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -487,13 +516,12 @@
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
         <h3 class="text-base font-extrabold text-slate-800 mb-1">⭐ 我的常用食物庫</h3>
         <p class="text-xs text-slate-500 mb-4">永久保存在瀏覽器，智慧輸入框也會自動比對這些食物</p>
-        <form id="lib-custom-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
+        <form id="lib-custom-form" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 mb-4">
           <input type="text" id="lib-c-name" required placeholder="食物名稱 (如: 家裡蒜炒青菜)" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input type="number" id="lib-c-kcal" required min="0" max="5000" placeholder="熱量 (kcal)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div class="flex gap-2">
-            <input type="number" id="lib-c-protein" min="0" max="300" step="0.5" placeholder="蛋白(g)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition">新增</button>
-          </div>
+          <input type="number" id="lib-c-kcal" required min="0" max="5000" placeholder="熱量 (kcal)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="number" id="lib-c-protein" min="0" max="300" step="0.5" placeholder="蛋白(g)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="number" id="lib-c-carbs" min="0" max="500" step="0.5" placeholder="碳水(g)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition">新增</button>
         </form>
         <div id="custom-food-manager-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
@@ -615,151 +643,151 @@
       { id: 'ex_chore', name: '居家打掃 / 做家事', met: 3.0, desc: '拖地、整理房間' },
     ];
 
-    // 84 種台灣常見無牛食物資料庫 (超商 / 外食便當麵飯 / 早餐店 / 自煮原型 / 火鍋專區 / 飲料點心)
+    // 128 種台灣常見無牛食物資料庫 (含熱量、蛋白質、碳水化合物)
     const DEFAULT_FOOD_DB = [
       // 超商 (16)
-      { id: 'f01', cat: '超商', name: '超商舒肥雞胸肉', aliases: '香草雞胸 椒麻雞胸 雞胸肉 嫩雞胸', kcal: 145, protein: 25 },
-      { id: 'f02', cat: '超商', name: '茶葉蛋', aliases: '水煮蛋 滷蛋 雞蛋 蛋', kcal: 75, protein: 7 },
-      { id: 'f03', cat: '超商', name: '超商烤地瓜 (中型)', aliases: '地瓜 番薯 烤番薯 夯番薯', kcal: 190, protein: 2.5 },
-      { id: 'f04', cat: '超商', name: '無糖高纖豆漿 (400ml)', aliases: '無糖豆漿 豆漿 黑豆漿', kcal: 145, protein: 14 },
-      { id: 'f05', cat: '超商', name: '鮪魚御飯糰', aliases: '御飯糰 飯糰 鮪魚飯糰', kcal: 215, protein: 6 },
-      { id: 'f06', cat: '超商', name: '鮭魚御飯糰', aliases: '炙燒鮭魚 鮭魚飯糰', kcal: 195, protein: 6.5 },
-      { id: 'f07', cat: '超商', name: '肉鬆御飯糰', aliases: '肉鬆飯糰', kcal: 230, protein: 5.5 },
-      { id: 'f08', cat: '超商', name: '超商生菜沙拉盒 (和風醬)', aliases: '生菜沙拉 沙拉 凱撒沙拉', kcal: 110, protein: 3 },
-      { id: 'f09', cat: '超商', name: '超商雞肉沙拉盒', aliases: '雞胸沙拉 嫩雞沙拉', kcal: 210, protein: 18 },
-      { id: 'f10', cat: '超商', name: '超商原味毛豆莢', aliases: '毛豆 鹽味毛豆', kcal: 130, protein: 11 },
-      { id: 'f11', cat: '超商', name: '超商烤雞腿排', aliases: '紐奧良雞腿 照燒雞腿', kcal: 240, protein: 22 },
-      { id: 'f12', cat: '超商', name: '關東煮白蘿蔔＋杏鮑菇＋海帶', aliases: '關東煮 蘿蔔 海帶', kcal: 85, protein: 4 },
-      { id: 'f13', cat: '超商', name: '超商燻雞三明治', aliases: '三明治 總匯三明治 蛋沙拉三明治', kcal: 270, protein: 12 },
-      { id: 'f14', cat: '超商', name: '超商雞肉義大利麵', aliases: '義大利麵 青醬雞肉 白醬雞肉', kcal: 560, protein: 24 },
-      { id: 'f15', cat: '超商', name: '超商親子丼 / 滑蛋雞肉飯', aliases: '親子丼 雞肉飯', kcal: 580, protein: 26 },
-      { id: 'f16', cat: '超商', name: '無糖希臘式優格', aliases: '希臘優格 優格 無糖優格', kcal: 115, protein: 10 },
+      { id: 'f01', cat: '超商', name: '超商舒肥雞胸肉', aliases: '香草雞胸 椒麻雞胸 雞胸肉 嫩雞胸', kcal: 145, protein: 25, carbs: 2 },
+      { id: 'f02', cat: '超商', name: '茶葉蛋', aliases: '水煮蛋 滷蛋 雞蛋 蛋', kcal: 75, protein: 7, carbs: 1 },
+      { id: 'f03', cat: '超商', name: '超商烤地瓜 (中型)', aliases: '地瓜 番薯 烤番薯 夯番薯', kcal: 190, protein: 2.5, carbs: 44 },
+      { id: 'f04', cat: '超商', name: '無糖高纖豆漿 (400ml)', aliases: '無糖豆漿 豆漿 黑豆漿', kcal: 145, protein: 14, carbs: 9 },
+      { id: 'f05', cat: '超商', name: '鮪魚御飯糰', aliases: '御飯糰 飯糰 鮪魚飯糰', kcal: 215, protein: 6, carbs: 35 },
+      { id: 'f06', cat: '超商', name: '鮭魚御飯糰', aliases: '炙燒鮭魚 鮭魚飯糰', kcal: 195, protein: 6.5, carbs: 34 },
+      { id: 'f07', cat: '超商', name: '肉鬆御飯糰', aliases: '肉鬆飯糰', kcal: 230, protein: 5.5, carbs: 38 },
+      { id: 'f08', cat: '超商', name: '超商生菜沙拉盒 (和風醬)', aliases: '生菜沙拉 沙拉 凱撒沙拉', kcal: 110, protein: 3, carbs: 14 },
+      { id: 'f09', cat: '超商', name: '超商雞肉沙拉盒', aliases: '雞胸沙拉 嫩雞沙拉', kcal: 210, protein: 18, carbs: 16 },
+      { id: 'f10', cat: '超商', name: '超商原味毛豆莢', aliases: '毛豆 鹽味毛豆', kcal: 130, protein: 11, carbs: 10 },
+      { id: 'f11', cat: '超商', name: '超商烤雞腿排', aliases: '紐奧良雞腿 照燒雞腿', kcal: 240, protein: 22, carbs: 5 },
+      { id: 'f12', cat: '超商', name: '關東煮白蘿蔔＋杏鮑菇＋海帶', aliases: '關東煮 蘿蔔 海帶', kcal: 85, protein: 4, carbs: 15 },
+      { id: 'f13', cat: '超商', name: '超商燻雞三明治', aliases: '三明治 總匯三明治 蛋沙拉三明治', kcal: 270, protein: 12, carbs: 32 },
+      { id: 'f14', cat: '超商', name: '超商雞肉義大利麵', aliases: '義大利麵 青醬雞肉 白醬雞肉', kcal: 560, protein: 24, carbs: 72 },
+      { id: 'f15', cat: '超商', name: '超商親子丼 / 滑蛋雞肉飯', aliases: '親子丼 雞肉飯', kcal: 580, protein: 26, carbs: 82 },
+      { id: 'f16', cat: '超商', name: '無糖希臘式優格', aliases: '希臘優格 優格 無糖優格', kcal: 115, protein: 10, carbs: 7 },
 
       // 外食便當/麵飯 (20)
-      { id: 'f17', cat: '外食麵飯', name: '乾意麵 (小碗)', aliases: '乾麵 意麵 陽春乾麵 麻醬麵', kcal: 410, protein: 11 },
-      { id: 'f18', cat: '外食麵飯', name: '湯意麵 / 陽春湯麵', aliases: '湯麵 切仔麵 擔仔麵', kcal: 360, protein: 10 },
-      { id: 'f19', cat: '外食麵飯', name: '燙青菜 (少肉燥)', aliases: '燙地瓜葉 燙空心菜 燙大陸妹 青菜', kcal: 65, protein: 2.5 },
-      { id: 'f20', cat: '外食麵飯', name: '嘴邊肉 / 肝連肉 (1份)', aliases: '黑白切 燙瘦肉 蒜泥白肉', kcal: 165, protein: 22 },
-      { id: 'f21', cat: '外食麵飯', name: '滷味板豆腐 / 豆干 (1份)', aliases: '滷豆腐 豆干 花干', kcal: 115, protein: 10 },
-      { id: 'f22', cat: '外食麵飯', name: '雞肉健康餐盒 (五穀飯減半)', aliases: '健康餐盒 水煮餐 舒肥餐盒', kcal: 540, protein: 40 },
-      { id: 'f23', cat: '外食麵飯', name: '蒜泥豬里肌健康餐盒', aliases: '豬里肌餐盒 梅花豬餐盒', kcal: 570, protein: 36 },
-      { id: 'f24', cat: '外食麵飯', name: '自助餐滷雞腿去皮 (1隻)', aliases: '滷雞腿 雞腿 烤雞腿', kcal: 230, protein: 26 },
-      { id: 'f25', cat: '外食麵飯', name: '自助餐烤鯖魚 (半尾)', aliases: '鯖魚 烤魚 秋刀魚 吳郭魚', kcal: 260, protein: 22 },
-      { id: 'f26', cat: '外食麵飯', name: '自助餐炒青菜 (1份)', aliases: '炒高麗菜 炒空心菜 炒花椰菜', kcal: 75, protein: 2 },
-      { id: 'f27', cat: '外食麵飯', name: '滷排骨便當 (飯減半)', aliases: '排骨便當 排骨飯 控肉飯', kcal: 680, protein: 28 },
-      { id: 'f28', cat: '外食麵飯', name: '雞腿便當 (炸雞腿去皮)', aliases: '雞腿便當 雞排便當', kcal: 760, protein: 32 },
-      { id: 'f29', cat: '外食麵飯', name: '火雞肉飯 (小碗)', aliases: '雞肉飯 嘉義雞肉飯', kcal: 380, protein: 14 },
-      { id: 'f30', cat: '外食麵飯', name: '滷肉飯 (小碗)', aliases: '肉燥飯 魯肉飯', kcal: 420, protein: 10 },
-      { id: 'f31', cat: '外食麵飯', name: '高麗菜豬肉水餃 (10顆)', aliases: '水餃 韭菜水餃 鮮蝦水餃', kcal: 480, protein: 18 },
-      { id: 'f32', cat: '外食麵飯', name: '鍋貼 (10顆)', aliases: '招牌鍋貼 煎餃', kcal: 680, protein: 20 },
-      { id: 'f33', cat: '外食麵飯', name: '海鮮湯麵 / 鍋燒意麵', aliases: '鍋燒意麵 海鮮麵 什錦麵', kcal: 510, protein: 24 },
-      { id: 'f34', cat: '外食麵飯', name: '貢丸湯 / 蛤蜊湯', aliases: '蛋花湯 紫菜蛋花湯 味噌湯 魚丸湯', kcal: 95, protein: 6 },
-      { id: 'f35', cat: '外食麵飯', name: '蛋炒飯 (1份)', aliases: '蝦仁炒飯 肉絲炒飯 鮭魚炒飯', kcal: 680, protein: 18 },
-      { id: 'f36', cat: '外食麵飯', name: '壽司 / 鮭魚握壽司 (6貫)', aliases: '握壽司 壽司 花壽司 生魚片', kcal: 360, protein: 20 },
+      { id: 'f17', cat: '外食麵飯', name: '乾意麵 (小碗)', aliases: '乾麵 意麵 陽春乾麵 麻醬麵', kcal: 410, protein: 11, carbs: 62 },
+      { id: 'f18', cat: '外食麵飯', name: '湯意麵 / 陽春湯麵', aliases: '湯麵 切仔麵 擔仔麵', kcal: 360, protein: 10, carbs: 58 },
+      { id: 'f19', cat: '外食麵飯', name: '燙青菜 (少肉燥)', aliases: '燙地瓜葉 燙空心菜 燙大陸妹 青菜', kcal: 65, protein: 2.5, carbs: 6 },
+      { id: 'f20', cat: '外食麵飯', name: '嘴邊肉 / 肝連肉 (1份)', aliases: '黑白切 燙瘦肉 蒜泥白肉', kcal: 165, protein: 22, carbs: 1 },
+      { id: 'f21', cat: '外食麵飯', name: '滷味板豆腐 / 豆干 (1份)', aliases: '滷豆腐 豆干 花干', kcal: 115, protein: 10, carbs: 4 },
+      { id: 'f22', cat: '外食麵飯', name: '雞肉健康餐盒 (五穀飯減半)', aliases: '健康餐盒 水煮餐 舒肥餐盒', kcal: 540, protein: 40, carbs: 52 },
+      { id: 'f23', cat: '外食麵飯', name: '蒜泥豬里肌健康餐盒', aliases: '豬里肌餐盒 梅花豬餐盒', kcal: 570, protein: 36, carbs: 55 },
+      { id: 'f24', cat: '外食麵飯', name: '自助餐滷雞腿去皮 (1隻)', aliases: '滷雞腿 雞腿 烤雞腿', kcal: 230, protein: 26, carbs: 3 },
+      { id: 'f25', cat: '外食麵飯', name: '自助餐烤鯖魚 (半尾)', aliases: '鯖魚 烤魚 秋刀魚 吳郭魚', kcal: 260, protein: 22, carbs: 1 },
+      { id: 'f26', cat: '外食麵飯', name: '自助餐炒青菜 (1份)', aliases: '炒高麗菜 炒空心菜 炒花椰菜', kcal: 75, protein: 2, carbs: 6 },
+      { id: 'f27', cat: '外食麵飯', name: '滷排骨便當 (飯減半)', aliases: '排骨便當 排骨飯 控肉飯', kcal: 680, protein: 28, carbs: 65 },
+      { id: 'f28', cat: '外食麵飯', name: '雞腿便當 (炸雞腿去皮)', aliases: '雞腿便當 雞排便當', kcal: 760, protein: 32, carbs: 78 },
+      { id: 'f29', cat: '外食麵飯', name: '火雞肉飯 (小碗)', aliases: '雞肉飯 嘉義雞肉飯', kcal: 380, protein: 14, carbs: 55 },
+      { id: 'f30', cat: '外食麵飯', name: '滷肉飯 (小碗)', aliases: '肉燥飯 魯肉飯', kcal: 420, protein: 10, carbs: 56 },
+      { id: 'f31', cat: '外食麵飯', name: '高麗菜豬肉水餃 (10顆)', aliases: '水餃 韭菜水餃 鮮蝦水餃', kcal: 480, protein: 18, carbs: 58 },
+      { id: 'f32', cat: '外食麵飯', name: '鍋貼 (10顆)', aliases: '招牌鍋貼 煎餃', kcal: 680, protein: 20, carbs: 68 },
+      { id: 'f33', cat: '外食麵飯', name: '海鮮湯麵 / 鍋燒意麵', aliases: '鍋燒意麵 海鮮麵 什錦麵', kcal: 510, protein: 24, carbs: 64 },
+      { id: 'f34', cat: '外食麵飯', name: '貢丸湯 / 蛤蜊湯', aliases: '蛋花湯 紫菜蛋花湯 味噌湯 魚丸湯', kcal: 95, protein: 6, carbs: 6 },
+      { id: 'f35', cat: '外食麵飯', name: '蛋炒飯 (1份)', aliases: '蝦仁炒飯 肉絲炒飯 鮭魚炒飯', kcal: 680, protein: 18, carbs: 88 },
+      { id: 'f36', cat: '外食麵飯', name: '壽司 / 鮭魚握壽司 (6貫)', aliases: '握壽司 壽司 花壽司 生魚片', kcal: 360, protein: 20, carbs: 52 },
 
       // 早餐店 (10)
-      { id: 'f37', cat: '早餐店', name: '原味蛋餅', aliases: '蛋餅 蔬菜蛋餅', kcal: 280, protein: 10 },
-      { id: 'f38', cat: '早餐店', name: '鮪魚蛋餅 / 玉米蛋餅', aliases: '起司蛋餅 培根蛋餅 薯餅蛋餅', kcal: 350, protein: 14 },
-      { id: 'f39', cat: '早餐店', name: '里肌豬排蛋吐司 (去美乃滋)', aliases: '豬排蛋吐司 肉蛋吐司 烤肉吐司', kcal: 390, protein: 23 },
-      { id: 'f40', cat: '早餐店', name: '燻雞蛋吐司 / 鮪魚蛋吐司', aliases: '烤吐司 漢堡 豬肉滿福堡', kcal: 370, protein: 20 },
-      { id: 'f41', cat: '早餐店', name: '蘿蔔糕 (2片)', aliases: '港式蘿蔔糕 蘿蔔糕加蛋', kcal: 240, protein: 5 },
-      { id: 'f42', cat: '早餐店', name: '鐵板麵加蛋 (黑胡椒/蘑菇)', aliases: '鐵板麵 蘑菇麵', kcal: 540, protein: 15 },
-      { id: 'f43', cat: '早餐店', name: '原味飯糰 (傳統糯米)', aliases: '傳統飯糰 紫米飯糰', kcal: 460, protein: 11 },
-      { id: 'f44', cat: '早餐店', name: '鮮肉包子 / 菜包 (1顆)', aliases: '肉包 菜包 饅頭夾蛋 小籠包', kcal: 260, protein: 9 },
-      { id: 'f45', cat: '早餐店', name: '全麥吐司 (1片)', aliases: '白吐司 厚片吐司 貝果', kcal: 110, protein: 4 },
-      { id: 'f46', cat: '早餐店', name: '荷包蛋 / 蔥花蛋 (1顆)', aliases: '煎蛋 歐姆蛋 散蛋', kcal: 95, protein: 7 },
+      { id: 'f37', cat: '早餐店', name: '原味蛋餅', aliases: '蛋餅 蔬菜蛋餅', kcal: 280, protein: 10, carbs: 32 },
+      { id: 'f38', cat: '早餐店', name: '鮪魚蛋餅 / 玉米蛋餅', aliases: '起司蛋餅 培根蛋餅 薯餅蛋餅', kcal: 350, protein: 14, carbs: 36 },
+      { id: 'f39', cat: '早餐店', name: '里肌豬排蛋吐司 (去美乃滋)', aliases: '豬排蛋吐司 肉蛋吐司 烤肉吐司', kcal: 390, protein: 23, carbs: 42 },
+      { id: 'f40', cat: '早餐店', name: '燻雞蛋吐司 / 鮪魚蛋吐司', aliases: '烤吐司 漢堡 豬肉滿福堡', kcal: 370, protein: 20, carbs: 42 },
+      { id: 'f41', cat: '早餐店', name: '蘿蔔糕 (2片)', aliases: '港式蘿蔔糕 蘿蔔糕加蛋', kcal: 240, protein: 5, carbs: 38 },
+      { id: 'f42', cat: '早餐店', name: '鐵板麵加蛋 (黑胡椒/蘑菇)', aliases: '鐵板麵 蘑菇麵', kcal: 540, protein: 15, carbs: 74 },
+      { id: 'f43', cat: '早餐店', name: '原味飯糰 (傳統糯米)', aliases: '傳統飯糰 紫米飯糰', kcal: 460, protein: 11, carbs: 68 },
+      { id: 'f44', cat: '早餐店', name: '鮮肉包子 / 菜包 (1顆)', aliases: '肉包 菜包 饅頭夾蛋 小籠包', kcal: 260, protein: 9, carbs: 38 },
+      { id: 'f45', cat: '早餐店', name: '全麥吐司 (1片)', aliases: '白吐司 厚片吐司 貝果', kcal: 110, protein: 4, carbs: 20 },
+      { id: 'f46', cat: '早餐店', name: '荷包蛋 / 蔥花蛋 (1顆)', aliases: '煎蛋 歐姆蛋 散蛋', kcal: 95, protein: 7, carbs: 1 },
 
       // 自煮原型 (14)
-      { id: 'f47', cat: '自煮原型', name: '鮭魚毛豆炊飯 (半碗飯)', aliases: '鮭魚炊飯 炊飯', kcal: 510, protein: 34 },
-      { id: 'f48', cat: '自煮原型', name: '香煎雞胸肉沙拉', aliases: '雞胸沙拉 減脂餐', kcal: 380, protein: 40 },
-      { id: 'f49', cat: '自煮原型', name: '蔬菜豆腐烘蛋', aliases: '豆腐烘蛋 烘蛋', kcal: 360, protein: 26 },
-      { id: 'f50', cat: '自煮原型', name: '生雞胸肉 (100g)', aliases: '水煮雞胸 氣炸雞胸', kcal: 115, protein: 23 },
-      { id: 'f51', cat: '自煮原型', name: '鮭魚菲力 (100g)', aliases: '煎鮭魚 烤鮭魚', kcal: 205, protein: 20 },
-      { id: 'f52', cat: '自煮原型', name: '去皮雞腿排 (100g)', aliases: '雞腿排 氣炸雞腿', kcal: 165, protein: 20 },
-      { id: 'f53', cat: '自煮原型', name: '豬里肌肉 (100g)', aliases: '豬里肌 氣炸豬排 瘦肉', kcal: 145, protein: 22 },
-      { id: 'f54', cat: '自煮原型', name: '鯛魚片 / 鱸魚菲力 (100g)', aliases: '鯛魚 鱸魚 鱈魚 魚片', kcal: 110, protein: 21 },
-      { id: 'f55', cat: '自煮原型', name: '白蝦仁 (100g)', aliases: '蝦子 蝦仁 鮮蝦', kcal: 95, protein: 20 },
-      { id: 'f56', cat: '自煮原型', name: '傳統板豆腐 (半盒 150g)', aliases: '板豆腐 嫩豆腐 雞蛋豆腐', kcal: 130, protein: 13 },
-      { id: 'f57', cat: '自煮原型', name: '白飯 / 五穀飯 (1碗 200g)', aliases: '白飯 糙米飯 五穀飯 紫米飯', kcal: 280, protein: 5.5 },
-      { id: 'f58', cat: '自煮原型', name: '大燕麥片 (40g)', aliases: '燕麥 麥片 燕麥粥', kcal: 150, protein: 5 },
-      { id: 'f59', cat: '自煮原型', name: '燙青花菜 / 綜合時蔬 (1碗)', aliases: '花椰菜 青花菜 菇類 高麗菜', kcal: 45, protein: 3 },
-      { id: 'f60', cat: '自煮原型', name: '馬鈴薯 / 南瓜 (150g)', aliases: '馬鈴薯 南瓜 玉米', kcal: 120, protein: 3 },
+      { id: 'f47', cat: '自煮原型', name: '鮭魚毛豆炊飯 (半碗飯)', aliases: '鮭魚炊飯 炊飯', kcal: 510, protein: 34, carbs: 46 },
+      { id: 'f48', cat: '自煮原型', name: '香煎雞胸肉沙拉', aliases: '雞胸沙拉 減脂餐', kcal: 380, protein: 40, carbs: 16 },
+      { id: 'f49', cat: '自煮原型', name: '蔬菜豆腐烘蛋', aliases: '豆腐烘蛋 烘蛋', kcal: 360, protein: 26, carbs: 14 },
+      { id: 'f50', cat: '自煮原型', name: '生雞胸肉 (100g)', aliases: '水煮雞胸 氣炸雞胸', kcal: 115, protein: 23, carbs: 0 },
+      { id: 'f51', cat: '自煮原型', name: '鮭魚菲力 (100g)', aliases: '煎鮭魚 烤鮭魚', kcal: 205, protein: 20, carbs: 0 },
+      { id: 'f52', cat: '自煮原型', name: '去皮雞腿排 (100g)', aliases: '雞腿排 氣炸雞腿', kcal: 165, protein: 20, carbs: 0 },
+      { id: 'f53', cat: '自煮原型', name: '豬里肌肉 (100g)', aliases: '豬里肌 氣炸豬排 瘦肉', kcal: 145, protein: 22, carbs: 0 },
+      { id: 'f54', cat: '自煮原型', name: '鯛魚片 / 鱸魚菲力 (100g)', aliases: '鯛魚 鱸魚 鱈魚 魚片', kcal: 110, protein: 21, carbs: 0 },
+      { id: 'f55', cat: '自煮原型', name: '白蝦仁 (100g)', aliases: '蝦子 蝦仁 鮮蝦', kcal: 95, protein: 20, carbs: 1 },
+      { id: 'f56', cat: '自煮原型', name: '傳統板豆腐 (半盒 150g)', aliases: '板豆腐 嫩豆腐 雞蛋豆腐', kcal: 130, protein: 13, carbs: 4 },
+      { id: 'f57', cat: '自煮原型', name: '白飯 / 五穀飯 (1碗 200g)', aliases: '白飯 糙米飯 五穀飯 紫米飯', kcal: 280, protein: 5.5, carbs: 60 },
+      { id: 'f58', cat: '自煮原型', name: '大燕麥片 (40g)', aliases: '燕麥 麥片 燕麥粥', kcal: 150, protein: 5, carbs: 27 },
+      { id: 'f59', cat: '自煮原型', name: '燙青花菜 / 綜合時蔬 (1碗)', aliases: '花椰菜 青花菜 菇類 高麗菜', kcal: 45, protein: 3, carbs: 8 },
+      { id: 'f60', cat: '自煮原型', name: '馬鈴薯 / 南瓜 (150g)', aliases: '馬鈴薯 南瓜 玉米', kcal: 120, protein: 3, carbs: 27 },
 
       // 火鍋專區 (14)
-      { id: 'f61', cat: '火鍋專區', name: '昆布 / 蔬菜鍋底 (不喝湯)', aliases: '昆布鍋 蔬菜鍋 柴魚鍋 清湯', kcal: 30, protein: 1 },
-      { id: 'f62', cat: '火鍋專區', name: '石頭火鍋湯底', aliases: '石頭鍋 壽喜燒', kcal: 180, protein: 3 },
-      { id: 'f63', cat: '火鍋專區', name: '麻辣鍋底 (含辣油吸附)', aliases: '麻辣鍋 鴨血臭豆腐', kcal: 280, protein: 2 },
-      { id: 'f64', cat: '火鍋專區', name: '牛奶 / 起司鍋底', aliases: '牛奶鍋 起司鍋 南瓜鍋', kcal: 260, protein: 6 },
-      { id: 'f65', cat: '火鍋專區', name: '火鍋豬里肌片 (1盤 150g)', aliases: '豬里肌 梅花豬 豬肉盤', kcal: 220, protein: 32 },
-      { id: 'f66', cat: '火鍋專區', name: '火鍋豬梅花片 (1盤 150g)', aliases: '豬梅花 豬五花 培根豬', kcal: 360, protein: 26 },
-      { id: 'f67', cat: '火鍋專區', name: '火鍋去皮雞腿肉 (1盤 150g)', aliases: '雞腿盤 雞柳 雞肉盤', kcal: 245, protein: 30 },
-      { id: 'f68', cat: '火鍋專區', name: '白蝦＋蛤蜊海鮮盤 (1盤)', aliases: '海鮮鍋 海鮮盤 蛤蜊 蚵仔 透抽', kcal: 165, protein: 31 },
-      { id: 'f69', cat: '火鍋專區', name: '火鍋綜合菜盤 (不含火鍋料)', aliases: '菜盤 高麗菜 金針菇', kcal: 85, protein: 4 },
-      { id: 'f70', cat: '火鍋專區', name: '綜合火鍋料 (餃類/丸子 4顆)', aliases: '火鍋料 魚餃 蛋餃 貢丸 甜不辣 百頁豆腐', kcal: 220, protein: 8 },
-      { id: 'f71', cat: '火鍋專區', name: '冬粉 / 寬粉 (1把)', aliases: '冬粉 粉絲 寬粉', kcal: 140, protein: 0 },
-      { id: 'f72', cat: '火鍋專區', name: '讚岐烏龍麵 (1份)', aliases: '烏龍麵 王子麵 科學麵', kcal: 250, protein: 6 },
-      { id: 'f73', cat: '火鍋專區', name: '沙茶醬 (1大匙 15g)', aliases: '沙茶 胡麻醬 麻醬', kcal: 110, protein: 1 },
-      { id: 'f74', cat: '火鍋專區', name: '和風沾醬 (醬油+蔥蒜+醋)', aliases: '和風醬 醬油 蘿蔔泥', kcal: 25, protein: 1 },
+      { id: 'f61', cat: '火鍋專區', name: '昆布 / 蔬菜鍋底 (不喝湯)', aliases: '昆布鍋 蔬菜鍋 柴魚鍋 清湯', kcal: 30, protein: 1, carbs: 5 },
+      { id: 'f62', cat: '火鍋專區', name: '石頭火鍋湯底', aliases: '石頭鍋 壽喜燒', kcal: 180, protein: 3, carbs: 10 },
+      { id: 'f63', cat: '火鍋專區', name: '麻辣鍋底 (含辣油吸附)', aliases: '麻辣鍋 鴨血臭豆腐', kcal: 280, protein: 2, carbs: 8 },
+      { id: 'f64', cat: '火鍋專區', name: '牛奶 / 起司鍋底', aliases: '牛奶鍋 起司鍋 南瓜鍋', kcal: 260, protein: 6, carbs: 14 },
+      { id: 'f65', cat: '火鍋專區', name: '火鍋豬里肌片 (1盤 150g)', aliases: '豬里肌 梅花豬 豬肉盤', kcal: 220, protein: 32, carbs: 0 },
+      { id: 'f66', cat: '火鍋專區', name: '火鍋豬梅花片 (1盤 150g)', aliases: '豬梅花 豬五花 培根豬', kcal: 360, protein: 26, carbs: 0 },
+      { id: 'f67', cat: '火鍋專區', name: '火鍋去皮雞腿肉 (1盤 150g)', aliases: '雞腿盤 雞柳 雞肉盤', kcal: 245, protein: 30, carbs: 0 },
+      { id: 'f68', cat: '火鍋專區', name: '白蝦＋蛤蜊海鮮盤 (1盤)', aliases: '海鮮鍋 海鮮盤 蛤蜊 蚵仔 透抽', kcal: 165, protein: 31, carbs: 4 },
+      { id: 'f69', cat: '火鍋專區', name: '火鍋綜合菜盤 (不含火鍋料)', aliases: '菜盤 高麗菜 金針菇', kcal: 85, protein: 4, carbs: 16 },
+      { id: 'f70', cat: '火鍋專區', name: '綜合火鍋料 (餃類/丸子 4顆)', aliases: '火鍋料 魚餃 蛋餃 貢丸 甜不辣 百頁豆腐', kcal: 220, protein: 8, carbs: 18 },
+      { id: 'f71', cat: '火鍋專區', name: '冬粉 / 寬粉 (1把)', aliases: '冬粉 粉絲 寬粉', kcal: 140, protein: 0, carbs: 34 },
+      { id: 'f72', cat: '火鍋專區', name: '讚岐烏龍麵 (1份)', aliases: '烏龍麵 王子麵 科學麵', kcal: 250, protein: 6, carbs: 52 },
+      { id: 'f73', cat: '火鍋專區', name: '沙茶醬 (1大匙 15g)', aliases: '沙茶 胡麻醬 麻醬', kcal: 110, protein: 1, carbs: 2 },
+      { id: 'f74', cat: '火鍋專區', name: '和風沾醬 (醬油+蔥蒜+醋)', aliases: '和風醬 醬油 蘿蔔泥', kcal: 25, protein: 1, carbs: 4 },
 
       // 飲料點心 (10)
-      { id: 'f75', cat: '飲料點心', name: '無糖綠茶 / 烏龍茶 / 美式黑咖啡', aliases: '無糖綠 無糖茶 綠茶 紅茶 烏龍茶 黑咖啡 美式', kcal: 5, protein: 0 },
-      { id: 'f76', cat: '飲料點心', name: '無糖拿鐵 (中杯)', aliases: '拿鐵 鮮奶茶 無糖鮮奶茶', kcal: 130, protein: 7 },
-      { id: 'f77', cat: '飲料點心', name: '微糖手搖飲 (純茶)', aliases: '微糖綠 微糖紅 半糖', kcal: 90, protein: 0 },
-      { id: 'f78', cat: '飲料點心', name: '珍珠奶茶 (半糖中杯)', aliases: '珍奶 奶茶 奶蓋', kcal: 480, protein: 3 },
-      { id: 'f79', cat: '飲料點心', name: '香蕉 (1根)', aliases: '香蕉', kcal: 105, protein: 1 },
-      { id: 'f80', cat: '飲料點心', name: '芭樂 (1顆 中型)', aliases: '芭樂 蘋果 奇異果 小番茄 木瓜', kcal: 110, protein: 2 },
-      { id: 'f81', cat: '飲料點心', name: '乳清蛋白飲 (1匙)', aliases: '乳清 高蛋白 蛋白飲', kcal: 120, protein: 24 },
-      { id: 'f82', cat: '飲料點心', name: '原味綜合堅果 (1小包 25g)', aliases: '堅果 杏仁 腰果 核桃', kcal: 150, protein: 5 },
-      { id: 'f83', cat: '飲料點心', name: '全脂鮮奶 (250ml)', aliases: '牛奶 鮮奶 低脂奶 燕麥奶', kcal: 155, protein: 8 },
-      { id: 'f84', cat: '飲料點心', name: '鹽酥雞 / 炸雞排 (1份)', aliases: '雞排 鹹酥雞 炸物 薯條', kcal: 580, protein: 28 },
+      { id: 'f75', cat: '飲料點心', name: '無糖綠茶 / 烏龍茶 / 美式黑咖啡', aliases: '無糖綠 無糖茶 綠茶 紅茶 烏龍茶 黑咖啡 美式', kcal: 5, protein: 0, carbs: 0 },
+      { id: 'f76', cat: '飲料點心', name: '無糖拿鐵 (中杯)', aliases: '拿鐵 鮮奶茶 無糖鮮奶茶', kcal: 130, protein: 7, carbs: 10 },
+      { id: 'f77', cat: '飲料點心', name: '微糖手搖飲 (純茶)', aliases: '微糖綠 微糖紅 半糖', kcal: 90, protein: 0, carbs: 22 },
+      { id: 'f78', cat: '飲料點心', name: '珍珠奶茶 (半糖中杯)', aliases: '珍奶 奶茶 奶蓋', kcal: 480, protein: 3, carbs: 68 },
+      { id: 'f79', cat: '飲料點心', name: '香蕉 (1根)', aliases: '香蕉', kcal: 105, protein: 1, carbs: 27 },
+      { id: 'f80', cat: '飲料點心', name: '芭樂 (1顆 中型)', aliases: '芭樂 蘋果 奇異果 小番茄 木瓜', kcal: 110, protein: 2, carbs: 26 },
+      { id: 'f81', cat: '飲料點心', name: '乳清蛋白飲 (1匙)', aliases: '乳清 高蛋白 蛋白飲', kcal: 120, protein: 24, carbs: 3 },
+      { id: 'f82', cat: '飲料點心', name: '原味綜合堅果 (1小包 25g)', aliases: '堅果 杏仁 腰果 核桃', kcal: 150, protein: 5, carbs: 5 },
+      { id: 'f83', cat: '飲料點心', name: '全脂鮮奶 (250ml)', aliases: '牛奶 鮮奶 低脂奶 燕麥奶', kcal: 155, protein: 8, carbs: 12 },
+      { id: 'f84', cat: '飲料點心', name: '鹽酥雞 / 炸雞排 (1份)', aliases: '雞排 鹹酥雞 炸物 薯條', kcal: 580, protein: 28, carbs: 32 },
 
       // 🥬 蔬菜類 (22)
-      { id: 'v01', cat: '🥬 蔬菜類', name: '燙青菜 (不淋肉燥)', aliases: '水煮青菜 燙蔬菜 青菜', kcal: 45, protein: 2 },
-      { id: 'v02', cat: '🥬 蔬菜類', name: '燙青菜 (淋肉燥)', aliases: '肉燥青菜 燙青菜淋醬', kcal: 110, protein: 3 },
-      { id: 'v03', cat: '🥬 蔬菜類', name: '炒高麗菜 (1份)', aliases: '高麗菜 清炒高麗菜', kcal: 85, protein: 1.5 },
-      { id: 'v04', cat: '🥬 蔬菜類', name: '水煮花椰菜 (1碗)', aliases: '青花菜 綠花椰菜 花椰菜', kcal: 35, protein: 3 },
-      { id: 'v05', cat: '🥬 蔬菜類', name: '地瓜葉 (1份)', aliases: '燙地瓜葉 炒地瓜葉 番薯葉', kcal: 40, protein: 3 },
-      { id: 'v06', cat: '🥬 蔬菜類', name: '空心菜 (1份)', aliases: '燙空心菜 炒空心菜 蕹菜', kcal: 40, protein: 2.5 },
-      { id: 'v07', cat: '🥬 蔬菜類', name: '菠菜 (1份)', aliases: '燙菠菜 炒菠菜', kcal: 35, protein: 3 },
-      { id: 'v08', cat: '🥬 蔬菜類', name: '青江菜 (1份)', aliases: '湯匙菜 燙青江菜', kcal: 30, protein: 2 },
-      { id: 'v09', cat: '🥬 蔬菜類', name: '大陸妹 / A菜 (1份)', aliases: '大陸妹 A菜 福山萵苣 萵苣', kcal: 30, protein: 1.5 },
-      { id: 'v10', cat: '🥬 蔬菜類', name: '大番茄 (1顆)', aliases: '牛番茄 番茄 蕃茄', kcal: 30, protein: 1 },
-      { id: 'v11', cat: '🥬 蔬菜類', name: '小黃瓜 (1根)', aliases: '黃瓜 涼拌小黃瓜', kcal: 15, protein: 1 },
-      { id: 'v12', cat: '🥬 蔬菜類', name: '玉米筍 (1盒/6根)', aliases: '玉米筍 烤玉米筍', kcal: 35, protein: 2.5 },
-      { id: 'v13', cat: '🥬 蔬菜類', name: '杏鮑菇 (1份)', aliases: '烤杏鮑菇 炒杏鮑菇', kcal: 40, protein: 3 },
-      { id: 'v14', cat: '🥬 蔬菜類', name: '金針菇 (1把)', aliases: '金針菇 燙金針菇', kcal: 35, protein: 2.5 },
-      { id: 'v15', cat: '🥬 蔬菜類', name: '鮮香菇 (1份)', aliases: '香菇 烤香菇', kcal: 35, protein: 2.5 },
-      { id: 'v16', cat: '🥬 蔬菜類', name: '鴻喜菇 (1包)', aliases: '鴻喜菇 雪白菇 美白菇', kcal: 30, protein: 2.5 },
-      { id: 'v17', cat: '🥬 蔬菜類', name: '黑木耳 (1份)', aliases: '木耳 涼拌黑木耳', kcal: 25, protein: 1 },
-      { id: 'v18', cat: '🥬 蔬菜類', name: '海帶芽 / 海帶 (1份)', aliases: '海帶 海帶芽 海帶結 滷海帶', kcal: 25, protein: 1 },
-      { id: 'v19', cat: '🥬 蔬菜類', name: '豆芽菜 (1份)', aliases: '綠豆芽 黃豆芽 炒豆芽', kcal: 35, protein: 3 },
-      { id: 'v20', cat: '🥬 蔬菜類', name: '白蘿蔔 (1碗)', aliases: '菜頭 蘿蔔 煮白蘿蔔', kcal: 25, protein: 1 },
-      { id: 'v21', cat: '🥬 蔬菜類', name: '超商生菜沙拉 (搭和風醬)', aliases: '和風沙拉 生菜盒', kcal: 95, protein: 2.5 },
-      { id: 'v22', cat: '🥬 蔬菜類', name: '毛豆仁 (半碗)', aliases: '毛豆仁 涼拌毛豆', kcal: 110, protein: 10 },
+      { id: 'v01', cat: '🥬 蔬菜類', name: '燙青菜 (不淋肉燥)', aliases: '水煮青菜 燙蔬菜 青菜', kcal: 45, protein: 2, carbs: 6 },
+      { id: 'v02', cat: '🥬 蔬菜類', name: '燙青菜 (淋肉燥)', aliases: '肉燥青菜 燙青菜淋醬', kcal: 110, protein: 3, carbs: 7 },
+      { id: 'v03', cat: '🥬 蔬菜類', name: '炒高麗菜 (1份)', aliases: '高麗菜 清炒高麗菜', kcal: 85, protein: 1.5, carbs: 7 },
+      { id: 'v04', cat: '🥬 蔬菜類', name: '水煮花椰菜 (1碗)', aliases: '青花菜 綠花椰菜 花椰菜', kcal: 35, protein: 3, carbs: 6 },
+      { id: 'v05', cat: '🥬 蔬菜類', name: '地瓜葉 (1份)', aliases: '燙地瓜葉 炒地瓜葉 番薯葉', kcal: 40, protein: 3, carbs: 6 },
+      { id: 'v06', cat: '🥬 蔬菜類', name: '空心菜 (1份)', aliases: '燙空心菜 炒空心菜 蕹菜', kcal: 40, protein: 2.5, carbs: 5 },
+      { id: 'v07', cat: '🥬 蔬菜類', name: '菠菜 (1份)', aliases: '燙菠菜 炒菠菜', kcal: 35, protein: 3, carbs: 4 },
+      { id: 'v08', cat: '🥬 蔬菜類', name: '青江菜 (1份)', aliases: '湯匙菜 燙青江菜', kcal: 30, protein: 2, carbs: 4 },
+      { id: 'v09', cat: '🥬 蔬菜類', name: '大陸妹 / A菜 (1份)', aliases: '大陸妹 A菜 福山萵苣 萵苣', kcal: 30, protein: 1.5, carbs: 4 },
+      { id: 'v10', cat: '🥬 蔬菜類', name: '大番茄 (1顆)', aliases: '牛番茄 番茄 蕃茄', kcal: 30, protein: 1, carbs: 6 },
+      { id: 'v11', cat: '🥬 蔬菜類', name: '小黃瓜 (1根)', aliases: '黃瓜 涼拌小黃瓜', kcal: 15, protein: 1, carbs: 3 },
+      { id: 'v12', cat: '🥬 蔬菜類', name: '玉米筍 (1盒/6根)', aliases: '玉米筍 烤玉米筍', kcal: 35, protein: 2.5, carbs: 7 },
+      { id: 'v13', cat: '🥬 蔬菜類', name: '杏鮑菇 (1份)', aliases: '烤杏鮑菇 炒杏鮑菇', kcal: 40, protein: 3, carbs: 7 },
+      { id: 'v14', cat: '🥬 蔬菜類', name: '金針菇 (1把)', aliases: '金針菇 燙金針菇', kcal: 35, protein: 2.5, carbs: 7 },
+      { id: 'v15', cat: '🥬 蔬菜類', name: '鮮香菇 (1份)', aliases: '香菇 烤香菇', kcal: 35, protein: 2.5, carbs: 7 },
+      { id: 'v16', cat: '🥬 蔬菜類', name: '鴻喜菇 (1包)', aliases: '鴻喜菇 雪白菇 美白菇', kcal: 30, protein: 2.5, carbs: 5 },
+      { id: 'v17', cat: '🥬 蔬菜類', name: '黑木耳 (1份)', aliases: '木耳 涼拌黑木耳', kcal: 25, protein: 1, carbs: 6 },
+      { id: 'v18', cat: '🥬 蔬菜類', name: '海帶芽 / 海帶 (1份)', aliases: '海帶 海帶芽 海帶結 滷海帶', kcal: 25, protein: 1, carbs: 5 },
+      { id: 'v19', cat: '🥬 蔬菜類', name: '豆芽菜 (1份)', aliases: '綠豆芽 黃豆芽 炒豆芽', kcal: 35, protein: 3, carbs: 6 },
+      { id: 'v20', cat: '🥬 蔬菜類', name: '白蘿蔔 (1碗)', aliases: '菜頭 蘿蔔 煮白蘿蔔', kcal: 25, protein: 1, carbs: 6 },
+      { id: 'v21', cat: '🥬 蔬菜類', name: '超商生菜沙拉 (搭和風醬)', aliases: '和風沙拉 生菜盒', kcal: 95, protein: 2.5, carbs: 12 },
+      { id: 'v22', cat: '🥬 蔬菜類', name: '毛豆仁 (半碗)', aliases: '毛豆仁 涼拌毛豆', kcal: 110, protein: 10, carbs: 9 },
 
       // 🍎 水果類 (22)
-      { id: 'fr01', cat: '🍎 水果類', name: '芭樂 (半顆)', aliases: '半顆芭樂 珍珠芭樂', kcal: 60, protein: 1.5 },
-      { id: 'fr02', cat: '🍎 水果類', name: '芭樂 (1顆)', aliases: '芭樂 紅心芭樂', kcal: 120, protein: 3 },
-      { id: 'fr03', cat: '🍎 水果類', name: '蘋果 (1顆)', aliases: '蘋果 富士蘋果 青蘋果', kcal: 95, protein: 0.5 },
-      { id: 'fr04', cat: '🍎 水果類', name: '香蕉 (1根)', aliases: '香蕉 芭蕉', kcal: 105, protein: 1.3 },
-      { id: 'fr05', cat: '🍎 水果類', name: '奇異果 (1顆)', aliases: '奇異果 黃金奇異果 綠奇異果', kcal: 45, protein: 0.8 },
-      { id: 'fr06', cat: '🍎 水果類', name: '小番茄 (1碗/約15顆)', aliases: '小番茄 聖女番茄 玉女番茄', kcal: 55, protein: 1.5 },
-      { id: 'fr07', cat: '🍎 水果類', name: '木瓜 (1碗)', aliases: '木瓜 紅肉木瓜', kcal: 60, protein: 0.8 },
-      { id: 'fr08', cat: '🍎 水果類', name: '紅龍果 / 火龍果 (半顆)', aliases: '火龍果 紅龍果 白肉火龍果', kcal: 80, protein: 1.5 },
-      { id: 'fr09', cat: '🍎 水果類', name: '蓮霧 (2顆)', aliases: '蓮霧 黑珍珠蓮霧', kcal: 60, protein: 0.8 },
-      { id: 'fr10', cat: '🍎 水果類', name: '橘子 / 柳丁 (1顆)', aliases: '橘子 柳丁 椪柑 茂谷柑', kcal: 65, protein: 1 },
-      { id: 'fr11', cat: '🍎 水果類', name: '草莓 (10顆)', aliases: '草莓 大湖草莓', kcal: 50, protein: 1 },
-      { id: 'fr12', cat: '🍎 水果類', name: '藍莓 (1小盒/100g)', aliases: '藍莓 莓果', kcal: 57, protein: 0.7 },
-      { id: 'fr13', cat: '🍎 水果類', name: '葡萄 (15顆)', aliases: '葡萄 巨峰葡萄 無籽葡萄', kcal: 65, protein: 0.6 },
-      { id: 'fr14', cat: '🍎 水果類', name: '西瓜 (1碗)', aliases: '西瓜 紅西瓜 小玉西瓜', kcal: 50, protein: 1 },
-      { id: 'fr15', cat: '🍎 水果類', name: '鳳梨 (1碗)', aliases: '鳳梨 金鑽鳳梨', kcal: 75, protein: 0.8 },
-      { id: 'fr16', cat: '🍎 水果類', name: '水梨 (半顆)', aliases: '水梨 梨子 豐水梨', kcal: 60, protein: 0.5 },
-      { id: 'fr17', cat: '🍎 水果類', name: '芒果 (半顆)', aliases: '芒果 愛文芒果', kcal: 85, protein: 1 },
-      { id: 'fr18', cat: '🍎 水果類', name: '百香果 (2顆)', aliases: '百香果', kcal: 60, protein: 1.5 },
-      { id: 'fr19', cat: '🍎 水果類', name: '柚子 (3瓣)', aliases: '柚子 文旦 白柚', kcal: 60, protein: 1 },
-      { id: 'fr20', cat: '🍎 水果類', name: '酪梨 (半顆)', aliases: '酪梨 牛油果', kcal: 160, protein: 2 },
-      { id: 'fr21', cat: '🍎 水果類', name: '棗子 (2顆)', aliases: '棗子 蜜棗', kcal: 65, protein: 1.5 },
-      { id: 'fr22', cat: '🍎 水果類', name: '櫻桃 (10顆)', aliases: '櫻桃', kcal: 50, protein: 1 },
+      { id: 'fr01', cat: '🍎 水果類', name: '芭樂 (半顆)', aliases: '半顆芭樂 珍珠芭樂', kcal: 60, protein: 1.5, carbs: 14 },
+      { id: 'fr02', cat: '🍎 水果類', name: '芭樂 (1顆)', aliases: '芭樂 紅心芭樂', kcal: 120, protein: 3, carbs: 28 },
+      { id: 'fr03', cat: '🍎 水果類', name: '蘋果 (1顆)', aliases: '蘋果 富士蘋果 青蘋果', kcal: 95, protein: 0.5, carbs: 25 },
+      { id: 'fr04', cat: '🍎 水果類', name: '香蕉 (1根)', aliases: '香蕉 芭蕉', kcal: 105, protein: 1.3, carbs: 27 },
+      { id: 'fr05', cat: '🍎 水果類', name: '奇異果 (1顆)', aliases: '奇異果 黃金奇異果 綠奇異果', kcal: 45, protein: 0.8, carbs: 11 },
+      { id: 'fr06', cat: '🍎 水果類', name: '小番茄 (1碗/約15顆)', aliases: '小番茄 聖女番茄 玉女番茄', kcal: 55, protein: 1.5, carbs: 12 },
+      { id: 'fr07', cat: '🍎 水果類', name: '木瓜 (1碗)', aliases: '木瓜 紅肉木瓜', kcal: 60, protein: 0.8, carbs: 15 },
+      { id: 'fr08', cat: '🍎 水果類', name: '紅龍果 / 火龍果 (半顆)', aliases: '火龍果 紅龍果 白肉火龍果', kcal: 80, protein: 1.5, carbs: 19 },
+      { id: 'fr09', cat: '🍎 水果類', name: '蓮霧 (2顆)', aliases: '蓮霧 黑珍珠蓮霧', kcal: 60, protein: 0.8, carbs: 15 },
+      { id: 'fr10', cat: '🍎 水果類', name: '橘子 / 柳丁 (1顆)', aliases: '橘子 柳丁 椪柑 茂谷柑', kcal: 65, protein: 1, carbs: 16 },
+      { id: 'fr11', cat: '🍎 水果類', name: '草莓 (10顆)', aliases: '草莓 大湖草莓', kcal: 50, protein: 1, carbs: 12 },
+      { id: 'fr12', cat: '🍎 水果類', name: '藍莓 (1小盒/100g)', aliases: '藍莓 莓果', kcal: 57, protein: 0.7, carbs: 14 },
+      { id: 'fr13', cat: '🍎 水果類', name: '葡萄 (15顆)', aliases: '葡萄 巨峰葡萄 無籽葡萄', kcal: 65, protein: 0.6, carbs: 17 },
+      { id: 'fr14', cat: '🍎 水果類', name: '西瓜 (1碗)', aliases: '西瓜 紅西瓜 小玉西瓜', kcal: 50, protein: 1, carbs: 12 },
+      { id: 'fr15', cat: '🍎 水果類', name: '鳳梨 (1碗)', aliases: '鳳梨 金鑽鳳梨', kcal: 75, protein: 0.8, carbs: 19 },
+      { id: 'fr16', cat: '🍎 水果類', name: '水梨 (半顆)', aliases: '水梨 梨子 豐水梨', kcal: 60, protein: 0.5, carbs: 15 },
+      { id: 'fr17', cat: '🍎 水果類', name: '芒果 (半顆)', aliases: '芒果 愛文芒果', kcal: 85, protein: 1, carbs: 22 },
+      { id: 'fr18', cat: '🍎 水果類', name: '百香果 (2顆)', aliases: '百香果', kcal: 60, protein: 1.5, carbs: 14 },
+      { id: 'fr19', cat: '🍎 水果類', name: '柚子 (3瓣)', aliases: '柚子 文旦 白柚', kcal: 60, protein: 1, carbs: 15 },
+      { id: 'fr20', cat: '🍎 水果類', name: '酪梨 (半顆)', aliases: '酪梨 牛油果', kcal: 160, protein: 2, carbs: 8 },
+      { id: 'fr21', cat: '🍎 水果類', name: '棗子 (2顆)', aliases: '棗子 蜜棗', kcal: 65, protein: 1.5, carbs: 16 },
+      { id: 'fr22', cat: '🍎 水果類', name: '櫻桃 (10顆)', aliases: '櫻桃', kcal: 50, protein: 1, carbs: 12 },
     ];
 
     // =========================================================================
@@ -772,7 +800,7 @@
 
     let appState = {
       selectedDate: '2026-12-22',
-      goals: { kcal: 1650, protein: 110 },
+      goals: { kcal: 1650, protein: 110, carbs: 160 },
       foodLogs: {},
       workoutChecks: {},
       customWorkouts: {},
@@ -996,7 +1024,7 @@
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-800 truncate">${f.name}</div>
-            <div class="text-[11px] text-slate-500"><strong>${f.kcal} kcal</strong> • 蛋白 <strong class="text-teal-600">${f.protein}g</strong></div>
+            <div class="text-[11px] text-slate-500"><strong>${f.kcal} kcal</strong> • 蛋 <strong class="text-teal-600">${f.protein}g</strong> • 碳 <strong class="text-sky-600">${f.carbs ?? 0}g</strong></div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" data-pick-id="${f.id}" class="pick-produce-fill px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">帶入</button>
@@ -1016,6 +1044,7 @@
             name: f.name,
             kcal: f.kcal,
             protein: f.protein,
+            carbs: f.carbs ?? 0,
             note: '已從蔬果清單帶入，可微調份量後加入。',
           });
         });
@@ -1025,8 +1054,8 @@
         btn.addEventListener('click', () => {
           const f = items.find(x => x.id === btn.dataset.pickId);
           if (!f) return;
-          addFoodEntry(appState.selectedDate, activeSmartSlot, f.name, f.kcal, f.protein);
-          showToast(`已加入${category === '🥬 蔬菜類' ? '蔬菜' : '水果'}：${f.name} (${f.kcal} kcal)`);
+          addFoodEntry(appState.selectedDate, activeSmartSlot, f.name, f.kcal, f.protein, f.carbs ?? 0);
+          showToast(`已加入${category === '🥬 蔬菜類' ? '蔬菜' : '水果'}：${f.name} (${f.kcal} kcal / 碳 ${f.carbs ?? 0}g)`);
         });
       });
     }
@@ -1138,24 +1167,13 @@
       if (/無糖/.test(rawText) && /茶|飲|咖啡|拿鐵|豆漿|鮮奶/.test(rawText)) {
         tags.push('無糖');
       }
-
-      // 清理關鍵字以便模糊比對
-      const cleanKw = rawText
-        .replace(/(\d+(?:\.\d+)?)\s*(?:g|克|公克)/gi, '')
-        .replace(/(\d+(?:\.\d+)?)\s*(?:碗|份|顆|個|條|片|根|杯|把|盒|包|盤|瓣|隻)/g, '')
-        .replace(/半碗|半份|半顆|半個|半條|兩顆|二顆|兩份|兩個|兩碗|兩片|兩根|兩杯|三顆|三份|三個|三碗|大碗|大份|大顆|加大|小碗|小份|小顆|一顆|一個|一份|一碗|一杯/g, '')
-        .trim()
-        .toLowerCase();
-
-      return { mult, extraKcal, tags, cleanKw };
-    }
-
-    // 離線智慧解析引擎：拆解複合句子並加總熱量與蛋白質
+    // 離線智慧解析引擎：拆解複合句子並加總熱量、蛋白質與碳水
     function runOfflineSmartParse(query) {
       const allFoods = getAllFoods();
       const segments = query.split(/[+＋、,，\s]+|和|跟/).map(s => s.trim()).filter(Boolean);
       let totalKcal = 0;
       let totalPro = 0;
+      let totalCarbs = 0;
       const matchedDesc = [];
 
       segments.forEach(seg => {
@@ -1163,22 +1181,27 @@
         const match = findBestFoodMatches(parsed.cleanKw || seg, allFoods, 1)[0];
         if (match) {
           let k = Math.round(match.kcal * parsed.mult + parsed.extraKcal);
+          let c = Math.round((match.carbs || 0) * parsed.mult * 10) / 10;
           if (/無糖/.test(seg) && /珍奶|微糖/.test(match.name)) {
             k = Math.max(5, k - 85);
+            c = Math.max(0, Math.round((c - 20) * 10) / 10);
           }
           const p = Math.round(match.protein * parsed.mult * 10) / 10;
           totalKcal += k;
           totalPro += p;
-          matchedDesc.push(`${match.name}(${k}kcal/${p}g)`);
+          totalCarbs += c;
+          matchedDesc.push(`${match.name}(${k}卡/蛋${p}g/碳${c}g)`);
         }
       });
 
       totalPro = Math.round(totalPro * 10) / 10;
+      totalCarbs = Math.round(totalCarbs * 10) / 10;
       if (matchedDesc.length > 0) {
         return {
           foodName: query,
           calories: totalKcal,
           protein: totalPro,
+          carbs: totalCarbs,
           note: `目前使用離線資料庫估算，你也可以直接微調數字。辨識項目：${matchedDesc.join(' ＋ ')}`,
         };
       }
@@ -1186,7 +1209,8 @@
         foodName: query,
         calories: 0,
         protein: 0,
-        note: '目前使用離線資料庫估算，找不到完全相符的品項，請直接手動微調熱量與蛋白質數字。',
+        carbs: 0,
+        note: '目前使用離線資料庫估算，找不到完全相符的品項，請直接手動微調熱量、蛋白質與碳水數字。',
       };
     }
 
@@ -1215,6 +1239,7 @@
               name: seg,
               kcal: Math.round(match.kcal * parsed.mult + parsed.extraKcal),
               protein: Math.round(match.protein * parsed.mult * 10) / 10,
+              carbs: Math.round((match.carbs || 0) * parsed.mult * 10) / 10,
             });
           }
         });
@@ -1229,11 +1254,12 @@
       if (combinedItems.length > 1) {
         const sumK = combinedItems.reduce((s, i) => s + i.kcal, 0);
         const sumP = Math.round(combinedItems.reduce((s, i) => s + i.protein, 0) * 10) / 10;
+        const sumC = Math.round(combinedItems.reduce((s, i) => s + i.carbs, 0) * 10) / 10;
         html += `
-          <div data-est-name="${trimmed.replace(/"/g, '&quot;')}" data-est-kcal="${sumK}" data-est-pro="${sumP}" class="pick-local-btn cursor-pointer flex items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition">
+          <div data-est-name="${trimmed.replace(/"/g, '&quot;')}" data-est-kcal="${sumK}" data-est-pro="${sumP}" data-est-carbs="${sumC}" class="pick-local-btn cursor-pointer flex items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition">
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-emerald-900">✨ 組合自動加總：${trimmed}</div>
-              <div class="text-[11px] text-emerald-700 mt-0.5">估算共 <strong>${sumK} kcal</strong> • 蛋白質 <strong>${sumP}g</strong></div>
+              <div class="text-[11px] text-emerald-700 mt-0.5">估算共 <strong>${sumK} kcal</strong> • 蛋 <strong>${sumP}g</strong> • 碳 <strong>${sumC}g</strong></div>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shrink-0">帶入</span>
           </div>
@@ -1244,15 +1270,16 @@
         html += matches.map(f => {
           const k = Math.round(f.kcal * parsedMain.mult + parsedMain.extraKcal);
           const p = Math.round(f.protein * parsedMain.mult * 10) / 10;
+          const c = Math.round((f.carbs || 0) * parsedMain.mult * 10) / 10;
           const displayName = parsedMain.tags.length > 0 ? `${trimmed}` : f.name;
           return `
-            <div data-est-name="${displayName.replace(/"/g, '&quot;')}" data-est-kcal="${k}" data-est-pro="${p}" class="pick-local-btn cursor-pointer flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition">
+            <div data-est-name="${displayName.replace(/"/g, '&quot;')}" data-est-kcal="${k}" data-est-pro="${p}" data-est-carbs="${c}" class="pick-local-btn cursor-pointer flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${f.cat}</span>
                   <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${f.name}</span>
                 </div>
-                <div class="text-[11px] text-slate-500 mt-0.5">估算：<strong class="text-slate-800">${k} kcal</strong> • 蛋白 <strong class="text-teal-600">${p}g</strong></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">估算：<strong class="text-slate-800">${k} kcal</strong> • 蛋 <strong class="text-teal-600">${p}g</strong> • 碳 <strong class="text-sky-600">${c}g</strong></div>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold shrink-0">帶入</span>
             </div>
@@ -1277,6 +1304,7 @@
             name: el.dataset.estName,
             kcal: Number(el.dataset.estKcal),
             protein: Number(el.dataset.estPro),
+            carbs: Number(el.dataset.estCarbs) || 0,
             note: parsedMain.tags.length > 0 ? `已套用辨識調整：${parsedMain.tags.join('、')}（可自由微調數值）` : '',
           });
         });
@@ -1290,7 +1318,8 @@
             name: trimmed,
             kcal: 0,
             protein: 0,
-            note: '請自行填寫估算的熱量與蛋白質。',
+            carbs: 0,
+            note: '請自行填寫估算的熱量、蛋白質與碳水化合物。',
           });
         });
       }
@@ -1318,14 +1347,13 @@
         if (score > 0) scored.push({ food: f, score });
       });
       return scored.sort((a, b) => b.score - a.score).slice(0, limit).map(x => x.food);
-    }
-
-    function openEstimateConfirmPanel({ source, name, kcal, protein, note }) {
+    function openEstimateConfirmPanel({ source, name, kcal, protein, carbs = 0, note }) {
       const panel = document.getElementById('estimate-confirm-panel');
       document.getElementById('est-source-badge').textContent = source;
       document.getElementById('est-name').value = name;
       document.getElementById('est-kcal').value = Math.round(kcal);
       document.getElementById('est-protein').value = Math.round(protein * 10) / 10;
+      document.getElementById('est-carbs').value = Math.round((Number(carbs) || 0) * 10) / 10;
       const noteEl = document.getElementById('est-note-text');
       if (note) {
         noteEl.textContent = `💡 ${note}`;
@@ -1337,7 +1365,7 @@
       document.getElementById('local-suggest-box').classList.add('hidden');
     }
 
-    // 呼叫 Gemini API 進行精準熱量與蛋白質估算（含指數退避重試）
+    // 呼叫 Gemini API 進行精準熱量、蛋白質與碳水估算（含指數退避重試）
     async function callGeminiEstimate(foodQuery) {
       const apiKey = ""; // 執行環境會自動注入
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
@@ -1345,7 +1373,7 @@
       const payload = {
         contents: [{
           parts: [{
-            text: `請以台灣常見外食、超商或家常份量，估算以下食物的總熱量（kcal）與蛋白質（g），並給一句 30 字以內的繁體中文營養簡評（使用者目前正在減脂且不吃牛）：「${foodQuery}」`
+            text: `請以台灣常見外食、超商或家常份量，估算以下食物的總熱量（kcal）、蛋白質（g）與碳水化合物（g），並給一句 30 字以內的繁體中文營養簡評（使用者目前正在減脂且不吃牛）：「${foodQuery}」`
           }]
         }],
         generationConfig: {
@@ -1356,9 +1384,10 @@
               foodName: { type: "STRING", description: "整理後的食物名稱（繁體中文）" },
               calories: { type: "NUMBER", description: "預估總熱量（kcal，整數）" },
               protein: { type: "NUMBER", description: "預估總蛋白質（克，可至小數點第一位）" },
+              carbs: { type: "NUMBER", description: "預估總碳水化合物（克，可至小數點第一位）" },
               note: { type: "STRING", description: "簡短營養提醒或份量假設（繁體中文）" }
             },
-            required: ["foodName", "calories", "protein", "note"]
+            required: ["foodName", "calories", "protein", "carbs", "note"]
           }
         }
       };
@@ -1425,22 +1454,43 @@
       // 1. 儀表板數據
       const eatenKcal = Math.round(logs.reduce((s, i) => s + i.kcal, 0));
       const eatenPro = Math.round(logs.reduce((s, i) => s + i.protein, 0) * 10) / 10;
+      const eatenCarbs = Math.round(logs.reduce((s, i) => s + (i.carbs || 0), 0) * 10) / 10;
       const burnKcal = workouts.all.reduce((s, w) => s + (checks[w.id] ? (w.kcal || 0) : 0), 0);
       const goalKcal = appState.goals.kcal;
       const goalPro = appState.goals.protein;
+      const goalCarbs = appState.goals.carbs || 160;
       const remain = goalKcal - eatenKcal;
+      const remainCarbs = Math.round((goalCarbs - eatenCarbs) * 10) / 10;
       const calPct = Math.min(100, Math.round((eatenKcal / goalKcal) * 100));
       const proPct = Math.min(100, Math.round((eatenPro / goalPro) * 100));
+      const carbsPct = Math.min(100, Math.round((eatenCarbs / goalCarbs) * 100));
 
       document.getElementById('label-goal-kcal').textContent = goalKcal.toLocaleString();
       document.getElementById('label-goal-protein').textContent = goalPro;
+      document.getElementById('label-goal-carbs').textContent = goalCarbs;
       document.getElementById('stat-goal-kcal-inline').textContent = goalKcal.toLocaleString();
       document.getElementById('stat-goal-protein-inline').textContent = goalPro;
+      document.getElementById('stat-goal-carbs-inline').textContent = goalCarbs;
       document.getElementById('stat-eaten-kcal').textContent = eatenKcal.toLocaleString();
       document.getElementById('stat-burn-kcal').textContent = burnKcal.toLocaleString();
       document.getElementById('stat-protein-g').textContent = eatenPro;
       document.getElementById('stat-protein-pct').textContent = `${proPct}%`;
       document.getElementById('daily-protein-bar').style.width = `${proPct}%`;
+      document.getElementById('stat-carbs-g').textContent = eatenCarbs;
+      document.getElementById('stat-carbs-pct').textContent = `${carbsPct}%`;
+
+      const carbsBar = document.getElementById('daily-carbs-bar');
+      carbsBar.style.width = `${carbsPct}%`;
+      const remainCarbsEl = document.getElementById('stat-remain-carbs');
+      if (remainCarbs >= 0) {
+        remainCarbsEl.textContent = `剩 ${remainCarbs} g`;
+        remainCarbsEl.className = 'text-[11px] font-bold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md truncate';
+        carbsBar.className = 'bg-sky-500 h-2.5 rounded-full transition-all duration-300';
+      } else {
+        remainCarbsEl.textContent = `超出 ${Math.abs(remainCarbs)} g`;
+        remainCarbsEl.className = 'text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md truncate';
+        carbsBar.className = 'bg-amber-400 h-2.5 rounded-full transition-all duration-300';
+      }
 
       const dinnerTag = document.getElementById('dinner-budget-tag');
       const remainEl = document.getElementById('stat-remain-kcal');
@@ -1480,11 +1530,12 @@
         const items = logs.filter(i => i.slot === slot.key);
         const slotKcal = Math.round(items.reduce((s, i) => s + i.kcal, 0));
         const slotPro = Math.round(items.reduce((s, i) => s + i.protein, 0) * 10) / 10;
+        const slotCarbs = Math.round(items.reduce((s, i) => s + (i.carbs || 0), 0) * 10) / 10;
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden">
-            <div class="px-4 py-2.5 bg-slate-100/80 flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-slate-100/80 flex items-center justify-between gap-2">
               <span class="text-sm font-extrabold text-slate-800">${slot.label}</span>
-              <span class="text-xs font-bold text-slate-500">${slotKcal} kcal • 蛋白 ${slotPro}g</span>
+              <span class="text-xs font-bold text-slate-500">${slotKcal} 卡 • 蛋 ${slotPro}g • 碳 ${slotCarbs}g</span>
             </div>
             <div class="p-2.5 space-y-1.5">
               ${items.length === 0
@@ -1493,7 +1544,7 @@
                   <div class="flex items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs">
                     <div class="min-w-0">
                       <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
-                      <div class="text-[11px] text-slate-500"><strong class="text-slate-700">${item.kcal} kcal</strong> • 蛋白 <strong class="text-teal-600">${item.protein}g</strong></div>
+                      <div class="text-[11px] text-slate-500"><strong class="text-slate-700">${item.kcal} kcal</strong> • 蛋 <strong class="text-teal-600">${item.protein}g</strong> • 碳 <strong class="text-sky-600">${item.carbs ?? 0}g</strong></div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                       <button type="button" data-edit-log="${item.id}" class="edit-food-log-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100 transition">編輯</button>
@@ -1588,9 +1639,7 @@
           renderDailyTab();
         });
       });
-    }
-
-    function addFoodEntry(dateStr, slot, name, kcal, protein) {
+    function addFoodEntry(dateStr, slot, name, kcal, protein, carbs = 0) {
       if (!appState.foodLogs[dateStr]) appState.foodLogs[dateStr] = [];
       appState.foodLogs[dateStr].push({
         id: Date.now() + Math.random(),
@@ -1598,6 +1647,7 @@
         name,
         kcal: Math.round(kcal),
         protein: Math.round(protein * 10) / 10,
+        carbs: Math.round((Number(carbs) || 0) * 10) / 10,
       });
       saveState();
       renderDailyTab();
@@ -1612,6 +1662,7 @@
       document.getElementById('ef-name').value = item.name;
       document.getElementById('ef-kcal').value = item.kcal;
       document.getElementById('ef-protein').value = item.protein;
+      document.getElementById('ef-carbs').value = item.carbs ?? 0;
       const m = document.getElementById('edit-food-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -1639,7 +1690,7 @@
         <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-emerald-300 transition">
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${f.name}</div>
-            <div class="text-[11px] text-slate-500">${f.cat} • <strong>${f.kcal} kcal</strong> • 蛋白 <strong class="text-teal-600">${f.protein}g</strong></div>
+            <div class="text-[11px] text-slate-500">${f.cat} • <strong>${f.kcal}卡</strong> • 蛋 <strong class="text-teal-600">${f.protein}g</strong> • 碳 <strong class="text-sky-600">${f.carbs ?? 0}g</strong></div>
           </div>
           <button type="button" data-db-add="${f.id}" class="db-add-btn shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95">＋加入</button>
         </div>
@@ -1650,8 +1701,8 @@
           const f = getAllFoods().find(x => x.id === btn.dataset.dbAdd);
           if (!f) return;
           const slot = document.getElementById('db-target-slot').value;
-          addFoodEntry(appState.selectedDate, slot, f.name, f.kcal, f.protein);
-          showToast(`已加入：${f.name} (${f.kcal} kcal)`);
+          addFoodEntry(appState.selectedDate, slot, f.name, f.kcal, f.protein, f.carbs ?? 0);
+          showToast(`已加入：${f.name} (${f.kcal} kcal / 碳 ${f.carbs ?? 0}g)`);
         });
       });
 
@@ -1664,7 +1715,7 @@
           <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-800 truncate">${f.name}</div>
-              <div class="text-[11px] text-slate-500">${f.kcal} kcal • 蛋白 ${f.protein}g</div>
+              <div class="text-[11px] text-slate-500">${f.kcal}卡 • 蛋 ${f.protein}g • 碳 ${f.carbs ?? 0}g</div>
             </div>
             <button type="button" data-del-cf="${f.id}" class="del-cf-btn text-xs font-bold text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg">刪除</button>
           </div>
@@ -1782,16 +1833,16 @@
 
       // 專屬日常一鍵打卡
       document.getElementById('quick-breakfast').addEventListener('click', () => {
-        addFoodEntry(appState.selectedDate, 'breakfast', '09:00 固定早餐 (2蛋+地瓜+無糖豆漿)', 500, 32);
-        showToast('已一鍵打卡：09:00 固定早餐 (500 kcal / 32g)');
+        addFoodEntry(appState.selectedDate, 'breakfast', '09:00 固定早餐 (2蛋+地瓜+無糖豆漿)', 500, 32, 48);
+        showToast('已一鍵打卡：09:00 固定早餐 (500卡 / 蛋32g / 碳48g)');
       });
       document.getElementById('quick-lunch').addEventListener('click', () => {
-        addFoodEntry(appState.selectedDate, 'lunch', '13:00 輕午餐 (舒肥雞胸肉 1 份)', 145, 26);
-        showToast('已一鍵打卡：13:00 輕午餐 (145 kcal / 26g)');
+        addFoodEntry(appState.selectedDate, 'lunch', '13:00 輕午餐 (舒肥雞胸肉 1 份)', 145, 26, 2);
+        showToast('已一鍵打卡：13:00 輕午餐 (145卡 / 蛋26g / 碳2g)');
       });
       document.getElementById('quick-snack').addEventListener('click', () => {
-        addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1.3);
-        showToast('已一鍵打卡：運動前補給 (105 kcal / 1.3g)');
+        addFoodEntry(appState.selectedDate, 'snack', '運動前補給 (香蕉 1 根)', 105, 1.3, 27);
+        showToast('已一鍵打卡：運動前補給 (105卡 / 蛋1.3g / 碳27g)');
       });
       document.getElementById('btn-jump-food-db').addEventListener('click', () => {
         const dbTabBtn = document.querySelector('.tab-btn[data-tab="calculator"]');
@@ -1863,6 +1914,7 @@
             name: res.foodName || query,
             kcal: Number(res.calories) || 0,
             protein: Number(res.protein) || 0,
+            carbs: Number(res.carbs) || 0,
             note: res.note || '',
           });
           showToast('AI 估算完成，可微調後加入！');
@@ -1874,13 +1926,14 @@
             name: fallbackRes.foodName,
             kcal: fallbackRes.calories,
             protein: fallbackRes.protein,
+            carbs: fallbackRes.carbs,
             note: fallbackRes.note,
           });
           showToast('已自動切換為離線資料庫估算！', 'info');
         } finally {
           aiBtn.disabled = false;
           document.getElementById('ai-btn-icon').textContent = '✨';
-          document.getElementById('ai-btn-text').textContent = 'AI 估算熱量與蛋白質';
+          document.getElementById('ai-btn-text').textContent = 'AI 估算熱量/蛋白/碳水';
         }
       });
 
@@ -1892,18 +1945,19 @@
         const name = document.getElementById('est-name').value.trim();
         const kcal = Number(document.getElementById('est-kcal').value) || 0;
         const protein = Number(document.getElementById('est-protein').value) || 0;
+        const carbs = Number(document.getElementById('est-carbs').value) || 0;
         const saveCustom = document.getElementById('est-save-custom').checked;
 
         if (!name) { showToast('請輸入食物名稱', 'error'); return; }
         if (saveCustom) {
-          appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein });
+          appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein, carbs });
         }
-        addFoodEntry(appState.selectedDate, activeSmartSlot, name, kcal, protein);
+        addFoodEntry(appState.selectedDate, activeSmartSlot, name, kcal, protein, carbs);
         smartInput.value = '';
         clearBtn.classList.add('hidden');
         document.getElementById('estimate-confirm-panel').classList.add('hidden');
         document.getElementById('est-save-custom').checked = false;
-        showToast(`已加入：${name} (${kcal} kcal / ${protein}g)`);
+        showToast(`已加入：${name} (${kcal}卡 / 蛋${protein}g / 碳${carbs}g)`);
       });
 
       // 編輯已記錄食物 Modal
@@ -1920,6 +1974,7 @@
           item.name = document.getElementById('ef-name').value.trim();
           item.kcal = Number(document.getElementById('ef-kcal').value) || 0;
           item.protein = Number(document.getElementById('ef-protein').value) || 0;
+          item.carbs = Number(document.getElementById('ef-carbs').value) || 0;
           saveState();
           renderDailyTab();
           showToast('已更新飲食紀錄');
@@ -1931,6 +1986,7 @@
       document.getElementById('btn-edit-goal').addEventListener('click', () => {
         document.getElementById('input-goal-kcal').value = appState.goals.kcal;
         document.getElementById('input-goal-protein').value = appState.goals.protein;
+        document.getElementById('input-goal-carbs').value = appState.goals.carbs || 160;
         const m = document.getElementById('goal-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
       });
@@ -1941,6 +1997,7 @@
         e.preventDefault();
         appState.goals.kcal = Number(document.getElementById('input-goal-kcal').value) || 1650;
         appState.goals.protein = Number(document.getElementById('input-goal-protein').value) || 110;
+        appState.goals.carbs = Number(document.getElementById('input-goal-carbs').value) || 160;
         saveState();
         document.getElementById('goal-modal').classList.add('hidden');
         renderDailyTab();
@@ -2014,7 +2071,8 @@
         const name = document.getElementById('lib-c-name').value.trim();
         const kcal = Number(document.getElementById('lib-c-kcal').value) || 0;
         const protein = Number(document.getElementById('lib-c-protein').value) || 0;
-        appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein });
+        const carbs = Number(document.getElementById('lib-c-carbs').value) || 0;
+        appState.customFoods.unshift({ id: 'cf_' + Date.now(), cat: '我的自訂', name, kcal, protein, carbs });
         saveState();
         e.target.reset();
         renderFoodDBTab();
